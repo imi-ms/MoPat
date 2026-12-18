@@ -263,7 +263,8 @@
                                 isSortable=${sortable},
                                 reorderText=${reorderText},
                                 itemMetaFragment=${itemMetaFragment},
-                                availableDetailFragment=${availableDetailFragment})}"
+                                availableDetailFragment=${availableDetailFragment},
+                                idParamName=${idParamName})}"
                                                 ></div>
                                             </div>
                                         </div>
@@ -302,7 +303,8 @@
                         isSortable=${sortable},
                         reorderText=${reorderText},
                         itemMetaFragment=${itemMetaFragment},
-                        availableDetailFragment=${availableDetailFragment})}"
+                        availableDetailFragment=${availableDetailFragment},
+                        idParamName=${idParamName})}"
                                 ></div>
                             </div>
                         </div>
@@ -336,7 +338,7 @@
 <div class="list-group-item assignment-list-item"
      th:attr="data-item-id=${itemDto.id}"
      th:fragment="assignmentItemTemplate(itemDto, itemDtoField, itemNameField, isSortable, reorderText,
-                                         itemMetaFragment, availableDetailFragment)"
+                                         itemMetaFragment, availableDetailFragment, idParamName)"
      th:with="fieldPath=${itemDtoField == null ? '' : itemDtoField + '.'}"
 >
     <div class="row align-items-start g-2">
@@ -370,13 +372,21 @@
             <th:block th:if="${itemMetaFragment != null}">
                 <th:block th:replace="~{__${itemMetaFragment}__ (itemDto=${itemDto})}"></th:block>
             </th:block>
+            <th:block th:if="${idParamName == null}">
+                <input disabled="disabled"
+                       th:attr="data-field=${fieldPath + itemNameField}"
+                       th:value="${itemDto[itemNameField]}"
+                       type="hidden"
+                />
+                <input disabled="disabled"
+                       th:attr="data-field=${fieldPath + 'id'}"
+                       th:value="${itemDto.id}"
+                       type="hidden"
+                />
+            </th:block>
             <input disabled="disabled"
-                   th:attr="data-field=${fieldPath + itemNameField}"
-                   th:value="${itemDto[itemNameField]}"
-                   type="hidden"
-            />
-            <input disabled="disabled"
-                   th:attr="data-field=${fieldPath + 'id'}"
+                   th:if="${idParamName != null}"
+                   th:name="${idParamName}"
                    th:value="${itemDto.id}"
                    type="hidden"
             />
