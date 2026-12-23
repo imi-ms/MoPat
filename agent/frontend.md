@@ -53,8 +53,6 @@ Configured in `src/main/java/de/imi/mopat/config/AppConfig.java`:
 - **View resolver** (`ThymeleafViewResolver`): `order = 1`
 - **Content negotiating view resolver** (`ContentNegotiatingViewResolver`): `order = 0`, delegates to Thymeleaf resolver for HTML/JSON
 
-> **Note:** `src/main/resources/application.properties` contains `spring.thymeleaf.*` properties, but these are **not consumed** by any Spring Boot auto-configuration. The app is not Spring Boot; the properties are inert. The `mode=LEGACYHTML5` in the properties does **not** match the actual `HTML` mode set in `AppConfig.java`.
-
 ### View name → file path
 
 Controller return strings map directly: `return "bundle/list"` → `/WEB-INF/bundle/list.html`. Convention is `<domain>/<action>.html`.
@@ -297,7 +295,6 @@ All theming is via **LESS variables (`@var`)**, not CSS custom properties. A few
 
 - `css/bootstrap/fonts/bootstrap-icons.woff` / `.woff2` (used)
 - `css/fonts/fontawesome-webfont.*` (used by iconpicker)
-- `css/fonts/glyphicons-halflings-regular.*` (vestigial, unused)
 - `css/wysiwyg/font/summernote.*` (used)
 - No custom webfonts for body text; default font stack
 
@@ -527,17 +524,6 @@ src/main/webapp/js/
 ├── wysiwyg/                — summernote-bs5.min.js, summernote-de-DE.min.js, summernote-es-ES.min.js
 └── zxing/                  — zxing.min.js
 ```
-
----
-
-## Known Issues
-
-1. **Typo in template**: `src/main/webapp/WEB-INF/mapping/map.html` contains `th:unleass=` (should be `th:unless`).
-2. **Orphan view name**: `return "mobile/survey/encounter"` in `SurveyController` (in two methods: `handleScheduledEncounter` and `startScheduledEncounter`) has no matching template file `WEB-INF/mobile/survey/encounter.html`. The survey page is `questionnaire.html`.
-3. **Stray image**: `src/main/webapp/images/flagicons/ NC.png` has a leading space in the filename.
-4. **Inert properties**: `spring.thymeleaf.*` in `application.properties` are not consumed (no Spring Boot). `LEGACYHTML5` mode in properties doesn't match `HTML` mode in `AppConfig.java`.
-5. **Vestigial fonts**: `glyphicons-halflings-regular.*` (BS3) in `css/fonts/` are not referenced in any template.
-6. **Stale version string**: `resourceFragment.html` references `/css/mobile/previewModal.css` with a version that does not match the rest of the resources. Update it when bumping the next version.
 
 ---
 
