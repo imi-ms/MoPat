@@ -8,7 +8,7 @@ pom.xml                     Maven build (WAR), all deps and versions
 src/main/java/de/imi/mopat/
   config/       Spring wiring (AppConfig, MVC initializer, security, JPA data sources)
   controller/   MVC controllers; per-page Thymeleaf views
-  service/      Transactional services (SurveyService)
+  service/      Transactional services (SurveyService — the only class in this package)
   helper/controller/  Domain services, DTO mappers, utilities (~40 classes)
   dao/          JPA DAO interfaces + impl/; dao/user/ for auth-related DAOs
   model/        JPA entities, dto/, dto/export/, enumeration/, score/, conditions/
