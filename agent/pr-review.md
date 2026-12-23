@@ -4,21 +4,23 @@
 
 The agent never pushes to GitHub. The human stays in control of the final decision and posting.
 
-1. **Fetch the PR diff.** The human runs `git fetch origin <pr-branch>` (or provides the diff). The agent reads the diff locally:
+1. **Fetch the ticket.** The branch name contains the ticket number (e.g. `325-no-internet-connection-dialog-is-not-working-reliably`). The human provides the ticket description and conversation (copied from GitHub or pasted into the session). The ticket's **Summary** and **Motivation** are the baseline for the review — the PR should implement exactly what the ticket describes. If the PR deviates from the ticket scope, flag it. If the ticket is not provided, note in the review that the scope check was skipped.
+2. **Fetch the PR diff.** The human runs `git fetch origin <pr-branch>` (or provides the diff). The agent reads the diff locally:
    ```bash
    git log --oneline origin/<base>..origin/<pr-branch>   # commits
    git diff origin/<base>..origin/<pr-branch>             # full diff
    git diff --stat origin/<base>..origin/<pr-branch>     # summary
    ```
-2. **Analyze** the diff against the review rules below.
-3. **Produce a structured review** (format below). The agent does NOT post it anywhere.
-4. **Human decides**: copy the review into the PR, adjust, reject, or re-request. The agent never calls `gh`, `git push`, or any network command.
+3. **Analyze** the diff against the review rules below, using the ticket as the reference for what was intended.
+4. **Produce a structured review** (format below). The agent does NOT post it anywhere.
+5. **Human decides**: copy the review into the PR, adjust, reject, or re-request. The agent never calls `gh`, `git push`, or any network command.
 
 ### What the agent may do during review
 - Read any file in the repository for context.
 - Run `git log`, `git diff`, `git show` on local refs.
 - Search for related code, tests, or prior changes.
 - Check if the diff matches the brain's conventions.
+- Compare the diff against the ticket description and conversation (provided by the human) to verify the PR fulfills the intended scope.
 
 ### What the agent must NOT do
 - Do NOT run `git push`, `gh pr review`, `gh pr comment`, or any command that talks to GitHub.
@@ -32,6 +34,7 @@ The agent never pushes to GitHub. The human stays in control of the final decisi
 Evaluate every changed file against these categories. Group findings by severity.
 
 ### Blockers (must fix before merge)
+- **Scope mismatch with ticket**: the PR does what the ticket does not ask for, or misses what the ticket requires. Compare the diff against the ticket's Summary, Motivation, and Scope. Flag additions beyond scope and omissions of required changes.
 - **Missing tests**: new or changed behavior has no corresponding test (unit or E2E). Check: new controller method → no test? New service method → no test? New validator → no test? New question type → no Selenium test?
 - **Security**: hardcoded credentials, unsanitized user input in SQL/file paths, missing `@PreAuthorize`, ACL bypass, plaintext passwords, logging of patient data or secrets.
 - **Data integrity**: FK violations (insert/delete order), missing `@Transactional` on multi-write operations, raw JPQL string concatenation instead of parameterized queries.
@@ -67,7 +70,7 @@ Evaluate every changed file against these categories. Group findings by severity
 ## PR Review: <branch> → <base>
 
 ### Summary
-<2–3 sentences: what the PR does, overall assessment, merge readiness>
+<2–3 sentences: what the PR does, how it matches the ticket, overall assessment, merge readiness>
 
 ### Blockers
 - [file:line] <issue> — <suggested fix>
@@ -92,6 +95,7 @@ Evaluate every changed file against these categories. Group findings by severity
 ```
 
 ### Rules for the output
+- **Don't manufacture findings.** If the changes match the ticket and follow the conventions, the review should say so. An empty Blockers/Major list is a valid outcome. Only flag what is genuinely faulty or could be meaningfully improved.
 - **File:line references** must be specific (`src/main/java/de/imi/mopat/controller/BundleController.java:42`).
 - **Suggested fixes** should be concrete (show the code, not just "refactor this").
 - **Severity is per issue, not per file.** A file can have both a blocker and a minor.
