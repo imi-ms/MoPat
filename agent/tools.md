@@ -53,9 +53,9 @@ Each test file is self-contained: one `CustomTest(CustomChromeTest)` class per f
 
 ## Branching & PR workflow
 - **Branch naming**: `<issue-number>-<kebab-case-description>` (e.g. `325-no-internet-connection-dialog-is-not-working-reliably`).
-- **Release branches**: `v<MAJOR.MINOR.PATCH>` (e.g. `v3.3.9`). Created from the previous release branch or `main`.
+- **Release branches**: `v<MAJOR.MINOR.PATCH>` (e.g. `v3.4.0`). Created from the previous release branch or `main`.
 - **Feature branches** are created from `main`. PRs target `main`.
-- **Release PRs** merge a `vX.Y.Z` branch into `main` (e.g. `Merge pull request #337 from imi-ms/v3.3.9`).
+- **Release PRs** merge a `vX.Y.Z` branch into `main` (e.g. `Merge pull request #XXX from imi-ms/vX.Y.Z`).
 - **Merge style**: standard merge commits (not squash, not rebase).
 - **Renovate** (`renovate.json`) manages dependency updates automatically.
 - **Version bump**: `pom.xml` + all `?version=` strings in `resourceFragment.html` and layout templates. Commit message: `Bumped version to X.Y.Z`.

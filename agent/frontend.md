@@ -31,7 +31,7 @@ MoPat is a classic **server-rendered Spring MVC + Thymeleaf** web application, p
 | Barcodes | ZXing + jQuery Barcode | (vendored) |
 | Feature detection | Modernizr | 3.6.0 (custom build) |
 | SVG | svg.min.js | (vendored) |
-| i18n | Spring MessageSource + CookieLocaleResolver | 19 locales |
+| i18n | Spring MessageSource + CookieLocaleResolver | 18 locales + default |
 
 **No Node/npm/webpack/gulp.** No CDN. No WebSockets. All static assets are locally vendored.
 
@@ -73,7 +73,7 @@ Controller return strings map directly: `return "bundle/list"` → `/WEB-INF/bun
 
 ## Template Structure
 
-All 85 templates live under `src/main/webapp/WEB-INF/`. No templates exist outside this directory.
+All 87 templates live under `src/main/webapp/WEB-INF/`. No templates exist outside this directory.
 
 ### Layout templates (`WEB-INF/layout/`)
 
@@ -81,7 +81,7 @@ All 85 templates live under `src/main/webapp/WEB-INF/`. No templates exist outsi
 |---|---|---|
 | `main.html` | Admin views (31 files) | Full admin layout: header, nav, content, footer, scripts |
 | `admin.html` | `admin/index.html` | Admin-specific (swaps nav) |
-| `error.html` | Error views (9 files) | Error page layout |
+| `error.html` | Error views (6 files) | Error page layout |
 | `mobile.html` | Mobile views (6 files) | Mobile layout with zxing barcode |
 | `mobileQuestionnaire.html` | `mobile/survey/questionnaire.html` | Survey-specific layout |
 | `mobileUser.html` | `mobile/user/*` | User management layout |
@@ -152,32 +152,32 @@ Two separate mechanisms — **do not confuse them**:
 
 ---
 
-## Thymeleaf Attribute Usage (counts across all 85 files)
+## Thymeleaf Attribute Usage (counts across all 87 files)
 
 | Attribute | Count | Usage |
 |---|---|---|
-| `th:block` | 2182 | Structural blocks (most common) |
-| `th:text` | 965 | Text rendering with i18n |
-| `th:if` | 349 | Conditional rendering |
-| `th:href` | 201 | URLs with `@{...}` |
-| `th:value` | 188 | Form field values |
-| `th:each` | 165 | Iteration |
+| `th:block` | 2247 | Structural blocks (most common) |
+| `th:text` | 993 | Text rendering with i18n |
+| `th:if` | 354 | Conditional rendering |
+| `th:href` | 204 | URLs with `@{...}` |
+| `th:value` | 190 | Form field values |
+| `th:each` | 169 | Iteration |
 | `th:name` | 152 | Manual form field names (nested lists) |
-| `th:id` | 149 | Element IDs |
-| `th:field` | 94 | Spring form binding (`*{...}`) |
-| `th:attr` | 83 | Data attributes, dynamic attributes |
-| `th:with` | 79 | Local variable declarations |
-| `th:src` | 78 | Static resource URLs |
-| `th:data-*` | 76 | Data attributes |
-| `th:title` | 74 | Tooltip titles |
-| `th:unless` | 61 | Inverse conditional |
+| `th:id` | 155 | Element IDs |
+| `th:src` | 94 | Static resource URLs |
+| `th:field` | 95 | Spring form binding (`*{...}`) |
+| `th:attr` | 88 | Data attributes, dynamic attributes |
+| `th:data-*` | 88 | Data attributes |
+| `th:with` | 82 | Local variable declarations |
+| `th:title` | 69 | Tooltip titles |
+| `th:unless` | 67 | Inverse conditional |
 | `th:case` | 48 | Switch cases |
-| `th:inline` | 37 | Inline JavaScript expressions |
-| `th:classappend` | 37 | Conditional class appending |
+| `th:classappend` | 41 | Conditional class appending |
+| `th:inline` | 39 | Inline JavaScript expressions |
 | `th:object` | 30 | Spring form object binding |
-| `th:utext` | 23 | Unescaped text (rich HTML) |
+| `th:utext` | 24 | Unescaped text (rich HTML) |
 | `th:onClick` | 19 | Inline click handlers |
-| `th:action` | 6 | Form action (most use plain `action="edit"`) |
+| `th:action` | 7 | Form action (most use plain `action="edit"`) |
 
 ### Form binding patterns
 
@@ -205,7 +205,7 @@ th:text="${messages.get(#locale, 'bundle.heading.title', 'Bundles')}"
 sec:authorize="hasRole('ROLE_ADMIN')"
 ```
 
-**Inline JavaScript** (36 files):
+**Inline JavaScript** (38 files):
 ```html
 <script th:inline="javascript">
   var contextPath = /*[[${contextPath}]]*/ "";
@@ -223,7 +223,7 @@ sec:authorize="hasRole('ROLE_ADMIN')"
 
 ### Build pipeline
 
-- **Source**: `src/main/resources/less/` (23 `.less` files)
+- **Source**: `src/main/resources/less/` (15 source `.less` files, 24 total including build-generated `includes/` copies)
 - **Compiled output**: `target/MoPat/css/` (generated at Maven `compile` phase)
 - **Plugin**: `biz.gabrys.maven.plugins:lesscss-maven-plugin:1.2.1`
 - **No Gulp, no Webpack, no Sass, no CSS preprocessors other than LESS**
@@ -243,8 +243,8 @@ src/main/resources/less/
 │   ├── layout.less, header.less, elements.less, footer.less
 │   ├── error.less, dataTables.less, mapping.less, iconpicker.less
 │   └── includes/       (build-generated copies of includes/)
-└── mobile/            (3 files → css/mobile/*.css)
-    ├── layout.less, style.less, survey.less
+└── mobile/            (4 files → css/mobile/*.css)
+    ├── layout.less, style.less, survey.less, previewModal.less
     └── includes/       (build-generated copies of includes/)
 ```
 
@@ -332,7 +332,7 @@ All theming is via **LESS variables (`@var`)**, not CSS custom properties. Only 
 
 | File | Purpose |
 |---|---|
-| `js/mobile/survey/survey.js` | **Core survey engine** (1,369 lines): question rendering, AJAX submission, debounce, retry |
+| `js/mobile/survey/survey.js` | **Core survey engine** (1,153 lines): question rendering, AJAX submission, debounce, retry |
 | `js/mobile/survey/navigation.js` | Nav bar title, progress, prev/next buttons |
 | `js/mobile/survey/selector.js` | Answer selection per question type |
 | `js/mobile/survey/selectBundle.js` | Bundle selection UI, language lists |
@@ -378,7 +378,7 @@ Configured in `AppConfig.addResourceHandlers()`:
 ### Server-side (primary)
 
 - **MessageSource** `.properties` bundles in `src/main/resources/message/`:
-  - `messages.properties` + 19 locale variants: `ar`, `dari`, `de_DE`, `en_GB`, `es_ES`, `fa_IR`, `fr_FR`, `hi_IN`, `it_IT`, `ku`, `nl_NL`, `no_NO`, `pl_PL`, `pt_PT`, `ru_RU`, `sq_AL`, `sv_SE`, `tr_TR`
+  - `messages.properties` (default/fallback) + 18 locale variants: `ar`, `dari`, `de_DE`, `en_GB`, `es_ES`, `fa_IR`, `fr_FR`, `hi_IN`, `it_IT`, `ku`, `nl_NL`, `no_NO`, `pl_PL`, `pt_PT`, `ru_RU`, `sq_AL`, `sv_SE`, `tr_TR`
   - `message/language/countryCodes_*.properties` and `languageCodes_*.properties`
   - `message/validation/validationMessages_*.properties`
 - **Locale resolver**: `CookieLocaleResolver` (default `de_DE`)
@@ -422,7 +422,7 @@ src/main/webapp/
     ├── configuration/ — edit.html
     ├── encounter/  — completed, list, mailCanceled, mailReactivated, schedule, show
     ├── error/      — accessdenied, clinicNotFound, internalservererror, maintenance, pagenotfound, sessionTimeout
-    ├── fragments/  — 18 fragment files (header, footer, forms, structures, resourceFragment, tabOptions, etc.)
+    ├── fragments/  — 18 fragment files (header, footer, forms, structures, resourceFragment, tabOptions, bodyImages, etc.)
     ├── helper/     — var.html, localeHelper/ (5 files)
     ├── invitation/ — edit.html, list.html
     ├── layout/     — 9 layout templates (main, admin, error, mobile, mobileQuestionnaire, mobileUser, login, pinlogin, editQuestion)
@@ -516,7 +516,7 @@ src/main/webapp/js/
 
 ### Adding a new i18n message
 
-1. Add to `src/main/resources/message/messages.properties` (and all 19 locale variants)
+1. Add to `src/main/resources/message/messages.properties` (and all 18 locale variants)
 2. Use in templates: `${messages.get(#locale, 'key', 'Fallback')}`
 3. For JS: add to the `strings` array in `fragments/surveyMessages.html`
 

@@ -33,7 +33,7 @@ selenium/
 │   ├── Login.py                    — LoginHelper (used in base_test.py)
 │   ├── Navigation.py               — NavigationHelper, nav-bar/table selectors
 │   ├── Preview.py                    — PreviewHelper, PreviewAssertHelper, PreviewSelectors, PREVIEW_PRESETS
-│   ├── Question.py                 — QuestionHelper/AssertHelper, QuestionType enum (1521 lines)
+│   ├── Question.py                 — QuestionHelper/AssertHelper, QuestionType enum (1594 lines)
 │   ├── Questionnaire.py            — QuestionnaireHelper/AssertHelper
 │   ├── Score.py                    — ScoreHelper/AssertHelper, ExpressionType
 │   ├── SeleniumUtils.py            — Core utilities + Error/SearchBox selectors

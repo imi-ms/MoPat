@@ -105,6 +105,18 @@ Evaluate every changed file against these categories. Group findings by severity
 
 ---
 
+## Stale brain counts after merges
+
+**Always re-verify the agent brain (`agent/*.md`) when merging a branch.** The brain contains hardcoded counts (file counts, line numbers, Thymeleaf attribute counts, locale counts, etc.) that drift as code changes land on `main`/`v<version>`. After every merge:
+
+1. Run the staleness check commands in `agent/memory.md` (the `wc -l`, `find | wc -l`, `grep -ro | wc -l` commands listed there).
+2. Compare the output against the numbers in the brain files.
+3. Update any number that has changed.
+
+Do not assume the brain is current just because the branch you merged did not touch `agent/`. Counts drift from code changes, not from brain changes.
+
+---
+
 ## Special cases
 
 ### Version bump PRs (`Bumped version to X.Y.Z`)

@@ -17,18 +17,18 @@
 The codebase currently **violates** most Google Java Style rules. Existing code should be refactored to comply when touched. New code must follow these rules from the start:
 
 ### Import rules
-- **No wildcard imports.** The codebase has 35 files with `import *.java` (e.g. `SurveyController`, `ODMv132ToMoPatConverter`). Replace with explicit imports.
+- **No wildcard imports.** The codebase has 28 files with `import *.java` (e.g. `SurveyController`, `ODMv132ToMoPatConverter`). Replace with explicit imports.
 - **Import ordering**: static imports first (sorted alphabetically), then non-static (sorted alphabetically). The codebase has inconsistent ordering in many files.
 - **No unused imports.** Remove them when touching a file.
 
 ### Javadoc
-- **Javadoc on all public/protected methods.** Currently 49% (1,208 of 2,439) lack Javadoc. Add Javadoc to every public/protected method when touching the class.
+- **Javadoc on all public/protected methods.** Currently ~50% of classes lack Javadoc on public methods. Add Javadoc to every public/protected method when touching the class.
 - **No empty Javadoc blocks** (`/** */`). Currently 95 exist. Either fill them or remove them.
 - Javadoc should describe *what* the method does, not *how*. Include `@param` and `@return` for methods with parameters or return values.
 
 ### Formatting
-- **Line length: max 100 chars.** Currently 2,120 lines exceed 100. Break long lines at natural boundaries (after commas, operators, before method arguments).
-- **No trailing whitespace.** Currently 119 lines have trailing spaces.
+- **Line length: max 100 chars.** Currently ~1,140 lines exceed 100. Break long lines at natural boundaries (after commas, operators, before method arguments).
+- **No trailing whitespace.** Currently 24 files have trailing spaces.
 - **No double blank lines.** Use exactly one blank line between methods. No blank line after `{` or before `}`.
 - **Braces on all `if`/`else`/`for`/`while`/`do`.** No single-line `if (x) return;` — always use braces.
 
@@ -37,19 +37,19 @@ The codebase currently **violates** most Google Java Style rules. Existing code 
   - `EMail` (`UserDao.java:62`) vs `Email` (`UserDTOMapper.java:25`) — use `Email` (camelCase, not PascalCase in the middle).
   - `Mailadress` (`EncounterScheduledExecutor.java:170`) — misspelling, use `Email`.
   - `Mopat` (`MopatCompleteQuestionnaireImporter.java:47`) vs `MoPat` — use `MoPat`.
-- **Boolean getters**: use `isX()` for `boolean`, `getX()` for `Boolean`. Currently 14 places use `getIsEnabled()` — use `isEnabled()`.
+- **Boolean getters**: use `isX()` for `boolean`, `getX()` for `Boolean`. Currently 84 places use `getIsEnabled()` — use `isEnabled()`.
 - **Mixed `final`/non-`final` params**: 69 methods mix them. Choose one convention: either all params `final` or none. Prefer no `final` on parameters (Google style).
 
 ### Other
 - **No `System.out.println` in production code.** Currently 2 instances (`AnswerDaoImpl.java:29-33`). Use SLF4J. `QuestionController` uses a `Logger` (correct pattern).
-- **No commented-out code.** Remove it or leave a Javadoc note explaining why it was removed. Currently 20+ sites.
-- **No TODO/FIXME in production code.** Currently 35+ (30 in `ODMv132ToMoPatConverter`). Either fix the issue or create a ticket.
+- **No commented-out code.** Remove it or leave a Javadoc note explaining why it was removed.
+- **No TODO/FIXME in production code.** Currently 84 (24 files). Either fix the issue or create a ticket.
 
 ## Clean code (apply to all new code)
 The codebase has significant clean code violations. Existing code should be refactored when touched. New code must follow these rules:
 
 ### Method length
-- **Max 20 lines of logic per method.** Currently the longest is 901 lines (`ODMv132ToMoPatConverter.java`), with 10+ methods over 200 lines.
+- **Max 20 lines of logic per method.** Currently the longest is 910 lines (`ODMv132ToMoPatConverter.java`), with 10+ methods over 200 lines.
 - **Extract methods** when a method does more than one thing. Each method should have a single, clear responsibility.
 - **Name extracted methods** to describe *what* they do, not *how*: `calculateDisplayDates()`, `validateFhirVersion()`, `buildExpressionTree()`.
 
@@ -64,13 +64,13 @@ The codebase has significant clean code violations. Existing code should be refa
 ### Magic numbers
 - **No hardcoded numbers** (except 0, 1, -1, 2) without a named constant.
   - Example: `QuestionnaireService.java:603` `resizeImage(uploadImage, 300)` → `private static final int MAX_LOGO_PIXELS = 300;`
-  - Example: `SurveyController.java:1103` `Thread.sleep(5000L)` → `private static final long EXPORT_WAIT_MS = 5000;`
+  - Example: `SurveyController.java:1052` `Thread.sleep(5000L)` → `private static final long EXPORT_WAIT_MS = 5000;`
 
 ### God classes
 - **Max ~300 lines per class.** Currently 13+ classes exceed 500 lines:
-  - `ODMv132ToMoPatConverter.java` (2,015 lines) → split by FHIR version or by conversion step.
-  - `SurveyController.java` (~1,360 lines) → extract service.
-  - `QuestionnaireService.java` (855 lines) → split into `QuestionnaireCopyService`, `LogoService`, `QuestionnaireSorter`.
+  - `ODMv132ToMoPatConverter.java` (2,012 lines) → split by FHIR version or by conversion step.
+  - `SurveyController.java` (~1,409 lines) → extract service.
+  - `QuestionnaireService.java` (865 lines) → split into `QuestionnaireCopyService`, `LogoService`, `QuestionnaireSorter`.
   - `FhirR4bToMoPatConverter.java` / `FhirR5ToMoPatConverter.java` / `FhirDstu3ToMoPatConverter.java` (~1,370 lines each, near-identical) → extract common base class or shared methods.
 - **One class, one responsibility.** If a class name needs "and" to describe it, split it.
 
@@ -96,11 +96,11 @@ When touching any of these, refactor to follow the rules above:
 
 | Controller | Lines | Violation | Fix |
 |---|---|---|---|
-| `SurveyController.java` | ~1,360 | 15 DAOs injected, **245-line `updateEncounter` with inline submit logic**, writes without transactions, `Thread.sleep` in request path | Extract submit logic to a service, remove DAOs, move file I/O to service |
+| `SurveyController.java` | ~1,409 | 15 DAOs injected, **245-line `updateEncounter` with inline submit logic**, writes without transactions, `Thread.sleep` in request path | Extract submit logic to a service, remove DAOs, move file I/O to service |
 | `ExportMappingController.java` | 955 | 140-line `handleUpload` with file I/O + FHIR validation + rollback | Extract to `ExportTemplateService`, separate file storage from validation |
-| `QuestionnaireController.java` | 691 | 8+ DAO calls in `removeQuestionnaire` cascade, no `@Transactional` | Move cascade to `QuestionnaireService.removeQuestionnaire` with `@Transactional` |
+| `QuestionnaireController.java` | 694 | 8+ DAO calls in `removeQuestionnaire` cascade, no `@Transactional` | Move cascade to `QuestionnaireService.removeQuestionnaire` with `@Transactional` |
 | `EncounterController.java` | 800 | Entity construction + `encounter.sendMail()` in controller, no transaction | Extract to `EncounterService`, move mail sending to service |
-| `QuestionController.java` | ~800 | 4-nested-loop reposition with N+1 DB access, image file deletion, `previewDTO` POST endpoint, `applyPreviewImage`, `toDataUri`, `setLocalizedBodyPartLabels` — all inline in controller | Extract to `QuestionService`, fix N+1 with batch query, move preview logic to service |
+| `QuestionController.java` | ~878 | 4-nested-loop reposition with N+1 DB access, image file deletion, `previewDTO` POST endpoint, `applyPreviewImage`, `toDataUri`, `setLocalizedBodyPartLabels` — all inline in controller | Extract to `QuestionService`, fix N+1 with batch query, move preview logic to service |
 | `ScoreController.java` | 321 | JPA `Expression` tree construction in controller | Extract to `ScoreService` |
 | `ClinicController.java` | 637 | Labeled-loop bundle filtering, DTO↔entity transformation | Extract to `ClinicService` |
 | `UserController.java` | 847 | Direct `UserDao`/`AclEntryDao`, token & LDAP logic | Extract to `UserService` |
@@ -119,8 +119,8 @@ When touching any of these, refactor to follow the rules above:
 ### Current service violations
 | Service | Lines | Violation | Fix |
 |---|---|---|---|
-| `QuestionnaireService.java` | 855 | God class: CRUD + versioning + file I/O + sorting + HTML cleanup | Split into `QuestionnaireService` (CRUD), `QuestionnaireCopyService` (versioning), `LogoService` (file I/O), `QuestionnaireSorter` (sorting) |
-| `BundleService.java` | 361 | No `@Transactional` on `saveOrUpdateBundle`, spans two persistence units | Add `@Transactional`, handle cross-unit transaction manually |
+| `QuestionnaireService.java` | 865 | God class: CRUD + versioning + file I/O + sorting + HTML cleanup | Split into `QuestionnaireService` (CRUD), `QuestionnaireCopyService` (versioning), `LogoService` (file I/O), `QuestionnaireSorter` (sorting) |
+| `BundleService.java` | 406 | No `@Transactional` on `saveOrUpdateBundle`, spans two persistence units | Add `@Transactional`, handle cross-unit transaction manually |
 | `SurveyService.java` | 286 | No `@Transactional` despite writing (`startEncounterIfFirstAccess`) | Add `@Transactional` to write methods |
 | `QuestionnaireVersionGroupService.java` | 208 | No transactions on multi-write ops | Add `@Transactional` |
 | `UserService.java` | 198 | No `@Transactional` on `updateUserClinicRights` (N grant/revoke ops) | Add `@Transactional` |
