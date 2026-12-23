@@ -32,7 +32,7 @@ selenium/
 │   ├── Language.py                 — LanguageHelper, LanguageSelectors
 │   ├── Login.py                    — LoginHelper (used in base_test.py)
 │   ├── Navigation.py               — NavigationHelper, nav-bar/table selectors
-│   ├── Preview.py                    — PreviewHelper, PreviewAssertHelper, PreviewSelectors, PREVIEW_PRESETS
+│   ├── Preview.py                    — PreviewSelectors, PreviewHelper, PreviewAssertHelper (+ module-level PREVIEW_PRESETS dict)
 │   ├── Question.py                 — QuestionHelper/AssertHelper, QuestionType enum
 │   ├── Questionnaire.py            — QuestionnaireHelper/AssertHelper
 │   ├── Score.py                    — ScoreHelper/AssertHelper, ExpressionType
@@ -165,7 +165,7 @@ Dedicated helper for the question preview modal:
 
 ### Cleanup (`finally` blocks)
 
-Dependency order: questionnaire → bundle → clinic (reverse of creation). `delete_scheduled_encounter` for encounter tests. Exception: `test_questionnaire_export_automatic_mapping` has no cleanup.
+Dependency order: questionnaire → bundle → clinic (reverse of creation). `delete_scheduled_encounter` for encounter tests. Exception: `test_questionnaire_export_automatic_mapping` logs out but does not delete the created questionnaire/mapping (left for inspection).
 
 ### No fixtures/factories
 

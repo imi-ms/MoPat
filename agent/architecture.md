@@ -67,7 +67,7 @@ Scheduled jobs (`cron/`) refresh statistics and clean up encounters.
 | Export FHIR/HL7/ODM/REDCap | `io/`, `io/impl/`, `io/importer/`, `model/dto/export/` |
 | Import questionnaire (FHIR/ODM/MoPat JSON) | `controller/QuestionnaireController.java` (`/questionnaire/import/upload`), `io/importer/fhir/FhirImporter.java`, `io/importer/odm/OdmQuestionnaireImporter.java`, `io/importer/MopatCompleteQuestionnaireImporter.java` |
 | Import null-name guard | `FhirImporter.performImport` (rejects before merge), `MoPatQuestionnaireImporter.createQuestionnaire` (throws on null name), `ODMv132ToMoPatConverter.convertToQuestionnaire` (OID fallback + underscore padding) — never persist a `questionnaire` row with a null name |
-| Bundle null-safe sort | `BundleService.getAvailableQuestionnaires` uses `Comparator.nullsLast` on group name/ID so a null-name questionnaire cannot NPE the sort |
+| Bundle sort | `BundleService.getAvailableQuestionnaires` sorts by version-group name (case-insensitive), then version-group ID, then version |
 | Bundle assigned/unassigned split | `BundleService.getAvailableBundlesSplitIntoAssignedAndUnassigned` (returns `Pair<Map<String,Long>, Map<String,Long>>`) |
 | Questionnaire deletion FK order | `QuestionnaireController.removeQuestionnaire` deletes conditions → export templates → scores → bundle questionnaires → version group → questionnaire (existing, correct order — no code change needed) |
 | Question type icons | `model/enumeration/QuestionType.java` (`getIconPath()` returns `/images/form-svgs/<type>.svg`) |

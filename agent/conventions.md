@@ -132,7 +132,7 @@ The codebase has a **fundamentally inverted layering**: controllers are fat god 
 - **No swallowing exceptions.** `MoPatDaoImpl.merge` catches all exceptions and logs — let them propagate.
 
 ### DTO rules
-- **DTOs must not hold JPA entities.** `QuestionnaireDTO.exportTemplates` holds `Set<ExportTemplate>` — replace with `List<ExportTemplateDTO>`.
+- **DTOs must not hold JPA entities.** `QuestionnaireDTO.exportTemplates` holds `Set<ExportTemplate>` (raw entities) — replace with a dedicated export-template DTO (e.g. a `List<ExportTemplateDTO>`).
 - **DTOs must not hold servlet types.** `AnswerDTO.imageFile` holds `MultipartFile` — accept the file in the controller, pass the processed data to the service.
 - **DTOs must not have side effects.** `EncounterDTO.setEncounterScheduledDTO` sets `isAtHome` as a side effect — separate the concerns.
 - **DTOs must not do serialization.** `EncounterDTO.getJSON` creates a fresh `ObjectMapper` — use a dedicated mapper.
@@ -232,7 +232,7 @@ MoPat features span multiple layers. When making a change, trace the full impact
 - **Text-length validation**: Validators enforce maximum text lengths using `HtmlUtilities.getVisibleText()` (strips HTML tags, preserves line breaks, decodes entities). Limits: `description`/`personalText`/`questionText` = 2,000 chars; `welcomeText`/`finalText` = 5,000 chars. Constants are `public static final` in each validator class for test access. Frontend mirror: `js/helper/htmlUtilities.js`.
 - Importers must validate before persisting: `FhirImporter.performImport` rejects a converted FHIR questionnaire that has no name before any DB merge; `MoPatQuestionnaireImporter.createQuestionnaire` throws an `IOException` when a JSON questionnaire has no name; `ODMv132ToMoPatConverter` falls back to the OID (then underscore-padding) when the FormDef name is null — never write an incomplete `questionnaire` row. The FHIR converters (`setDescriptionText`) guard against a null `Narrative.getDivAsString()` before calling `.trim()`.
 - Entity `assert` statements are disabled at runtime; they are not validation. Add explicit null checks in production paths.
-- To make a class testable without Spring, widen a private helper to package-private (e.g. `FhirImporter.getAdapterForVersion` is package-private so `FhirImporterTest` can substitute a mocked `FhirImporterVersionAdapter`).
+- To make a class testable without Spring, widen a private helper to package-private (e.g. if a method like `FhirImporter.getAdapterForVersion` — currently `private` — needs to be substituted in a test, widen it to package-private so `FhirImporterTest` can replace it with a mocked `FhirImporterVersionAdapter`).
 - `FhirImporterVersionAdapter` is an abstract class, not an interface — mock it with `mock(FhirImporterVersionAdapter.class)`.
 - `QuestionnaireDTO.getQuestionnaireVersionGroupName()` delegates to `QuestionnaireVersionGroupDTO.getGroupName()`; `QuestionnaireVersionGroupDTO` uses `setGroupId`/`setGroupName` (not `setId`/`setName`).
 - Encounter submit errors are handled inline in `SurveyController.updateEncounter()` with direct model attribute error messages (no dedicated exception type). If a new exception type is needed for the submit flow, create it and use it consistently.

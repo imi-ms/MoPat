@@ -234,11 +234,11 @@ src/main/resources/less/
 │   ├── colors.less       — MoPat color palette
 │   ├── material-colors.less — full Material Design 2017 palette
 │   └── sizes.less        — BS5 screen breakpoint constants
-├── admin/             (8 files → css/admin/*.css)
+├── admin/             (→ css/admin/*.css)
 │   ├── layout.less, header.less, elements.less, footer.less
 │   ├── error.less, dataTables.less, mapping.less, iconpicker.less
 │   └── includes/       (build-generated copies of includes/)
-└── mobile/            (4 files → css/mobile/*.css)
+└── mobile/            (→ css/mobile/*.css)
     ├── layout.less, style.less, survey.less, previewModal.less
     └── includes/       (build-generated copies of includes/)
 ```
@@ -291,7 +291,7 @@ All theming is via **LESS variables (`@var`)**, not CSS custom properties. A few
 - **Bootstrap Icons** — primary, `bi`/`bi-*` classes, `@font-face` in `bootstrap-icons.min.css`
 - **Font Awesome 4** — vendored webfonts + icon data in `js/iconsets/fontawesome4.json`, used by the iconpicker
 - **Glyphicons Halflings** — vestigial BS3 files, not referenced in templates
-- **Question-type SVGs** — 12 inline SVG files in `/images/form-svgs/`: `barcode.svg`, `body.svg`, `checkboxFreetext.svg`, `date.svg`, `dropdown.svg`, `image.svg`, `info.svg`, `multipleChoice.svg`, `numbered.svg`, `numbers.svg`, `slider.svg`, `text.svg`. Referenced by `QuestionType.getIconPath()` and rendered in `tabOptions.html`.
+- **Question-type SVGs** — one SVG per question type in `/images/form-svgs/` (e.g. `barcode.svg`, `body.svg`, `checkboxFreetext.svg`, `date.svg`, `dropdown.svg`, `image.svg`, `info.svg`, `multipleChoice.svg`, `numbered.svg`, `numbers.svg`, `slider.svg`, `text.svg`). Referenced by `QuestionType.getIconPath()` and rendered in `tabOptions.html`.
 
 ### Fonts
 
@@ -413,13 +413,13 @@ Each bundle has a **default file** plus one file **per locale**, named `<basenam
    ```
    - Use the **dotted key namespace** of the area you're in (e.g. `questionnaire.*`, `layout.label.*`, `statistic.*`, `user.label.*`). This keeps keys grouped and predictable.
    - The English `messages.properties` entry is mandatory: it is the fallback for every other locale, so a missing translation never renders blank.
-   - If the message has **placeholders**, use `__...__` (double underscore) markers in the bundle text — these are what `buildArguments(...)` in the templates fills in (see below).
+   - If the message has **placeholders**, use standard `MessageFormat` indices (`{0}`, `{1}`, …) in the bundle text — these are filled in by `buildArguments(...)` in the templates (see below).
 3. **Validation messages** go in `validation/validationMessages_*.properties` instead (same locale suffix convention).
 4. Commit all changed locale files together. Do not add a key to a locale file without also adding it to the default `messages.properties`.
 
 ### How to use messages in Thymeleaf
 
-The main helper is **`messages`**, a `ThymeleafMessageHelper` bean placed on every page by `RootController` (`@ModelAttribute("messages")`). It wraps the `MessageSource` and **always takes an explicit English fallback as the last argument** — so even if the key is missing from every bundle, the UI still shows the English default.
+The main helper is **`messages`**, a `ThymeleafMessageHelper` bean placed on every page by `RootController` (`@ModelAttribute("messages")`). It wraps the `MessageSource` and **always takes an explicit English fallback** (the last argument for the no-placeholder overload, second-to-last when `buildArguments(...)` is also passed) — so even if the key is missing from every bundle, the UI still shows the English default.
 
 **Basic usage (no placeholders):**
 ```html
@@ -430,20 +430,26 @@ The main helper is **`messages`**, a `ThymeleafMessageHelper` bean placed on eve
 <th:block th:with="title=${messages.get(#locale, 'statistic.heading.statistic', 'Statistics')}">
 ```
 
-**With placeholders** — pass an `Object[]` built via `messages.buildArguments(...)`, and mark the spots in the bundle with `__...__`:
+**With placeholders** — use standard `MessageFormat` indices (`{0}`, `{1}`, …) in the bundle text, and pass the values via `messages.buildArguments(...)`. The **correct argument order** is `get(#locale, key, fallback, buildArguments(...))` — the English fallback string comes **before** `buildArguments`:
+
 ```properties
-# messages.properties
-user.label.domainUser=User of domain __
+# messages.properties  (placeholders are {0}, {1}, …)
+editor.welcome=Welcome to MoPat. Contact us at {1} or {2}.
 ```
 ```html
-th:with="message=${messages.get(#locale, 'user.label.domainUser',
-             messages.buildArguments('__${domain}__'), 'User of domain')}"
+<!-- CORRECT order: key, fallback string, then buildArguments(...) -->
+th:with="message=${messages.get(#locale, 'editor.welcome',
+             'Welcome to MoPat. Contact us at {1} or {2}.',
+             messages.buildArguments(contextPath, configurationDao.supportPhone, configurationDao.supportEMail))}"
 ```
+
+> **Known bug (do not copy):** two templates pass the arguments in the **wrong order** — `messages.get(#locale, key, messages.buildArguments(...), 'fallback')` — in `WEB-INF/error/sessionTimeout.html` and `WEB-INF/mobile/user/register.html`. `ThymeleafMessageHelper` has no such overload, so these do not resolve correctly. Use the correct order above. Also note the `__${...}__` idiom seen in some templates: the `__` are just literal markers around a Thymeleaf `${...}` expression passed *as an argument value* — they are **not** placeholders inside the `.properties` bundle text.
 
 **Notes / rules:**
 
-- Always pass `#locale` as the first argument and the English text as the last (fallback) argument. Never omit the fallback.
+- Always pass `#locale` as the first argument and the English text as the fallback argument (second-to-last, before `buildArguments`). Never omit the fallback.
 - The fallback **must match** the English value in `messages.properties` so the rendered text is identical whether the key is found or not.
+- Placeholders in the bundle are `{0}`, `{1}`, … (MessageFormat). Supply them in order via `buildArguments(...)`.
 - Spring's `#{message.key}` tag is also available (used in a few places, mostly for `localization.languageCode.*`/`countryCode.*`), but the `messages.get(#locale, key, fallback)` form is the project's standard because it carries the English fallback. Prefer `messages.get`.
 - For messages consumed by **JavaScript** (not just Thymeleaf text), use the `fragments/surveyMessages.html` pattern: a `strings` array built with `th:inline="javascript"` from `messages.get(...)` calls, then read from JS.
 
@@ -526,8 +532,8 @@ src/main/webapp/js/
 
 ## Known Issues
 
-1. **Typo in template**: `src/main/webapp/WEB-INF/mapping/map.html:907` contains `th:unleass=` (should be `th:unless`).
-2. **Orphan view name**: `return "mobile/survey/encounter"` in `SurveyController` has no matching template file `WEB-INF/mobile/survey/encounter.html`. The survey page is `questionnaire.html`.
+1. **Typo in template**: `src/main/webapp/WEB-INF/mapping/map.html` contains `th:unleass=` (should be `th:unless`).
+2. **Orphan view name**: `return "mobile/survey/encounter"` in `SurveyController` (in two methods: `handleScheduledEncounter` and `startScheduledEncounter`) has no matching template file `WEB-INF/mobile/survey/encounter.html`. The survey page is `questionnaire.html`.
 3. **Stray image**: `src/main/webapp/images/flagicons/ NC.png` has a leading space in the filename.
 4. **Inert properties**: `spring.thymeleaf.*` in `application.properties` are not consumed (no Spring Boot). `LEGACYHTML5` mode in properties doesn't match `HTML` mode in `AppConfig.java`.
 5. **Vestigial fonts**: `glyphicons-halflings-regular.*` (BS3) in `css/fonts/` are not referenced in any template.
