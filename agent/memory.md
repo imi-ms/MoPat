@@ -57,10 +57,10 @@ After completing a task, check if any of these apply:
 - Speculation or unverified assumptions — only store what you've confirmed by reading the code.
 
 ### Staleness check (run periodically)
-When starting a new task, do a quick sanity check:
+When starting a new task, do a quick sanity check that the brain's **structure** still matches the code. Do NOT verify numeric counts — the brain deliberately stores no occurrence counts, line numbers, or method lengths, so there is nothing to drift.
 - Does `architecture.md` tree match the actual directory structure? (`find src/main/java -type d | sort`)
-- Do the search hints in `architecture.md` point to files that still exist? (`grep -r "ClassName" src/main/java/ | head -1`)
+- Do the search hints in `architecture.md` point to files/classes that still exist? (`grep -r "ClassName" src/main/java/ | head -1`)
 - Do the versions in `tools.md` match `pom.xml`? (`grep -A1 "<version>" pom.xml | head -20`)
-- Does `frontend.md` template listing match the actual templates? (`find src/main/webapp/WEB-INF -name "*.html" | wc -l`)
-- Does `selenium.md` test listing match the actual tests? (`find selenium -name "*.py" | wc -l`)
-If anything is stale, fix it before starting the task.
+- Do the template/fragment names in `frontend.md` still exist? (`ls src/main/webapp/WEB-INF/fragments/`)
+- Do the test files in `selenium.md` still exist? (`ls selenium/test_*.py`)
+If a file or class is gone, rename, or moved, update the brain to reflect the new state.

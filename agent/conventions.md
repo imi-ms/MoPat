@@ -1,81 +1,80 @@
 # Conventions
 
+> **Note:** These are the *target* rules the code should follow. The existing codebase violates many of them; refactor existing code to comply **when you touch it**. Do not record occurrence counts, line numbers, or "currently N violations" here — they drift. If a rule needs a concrete example, name the file/method, not a line number.
+
 ## Coding style (Java)
 - IntelliJ Google-based style (`.idea/codeStyles/`); 4-space indent, 120-col.
-- Javadoc on all public/protected methods (existing convention — keep it).
-- Constructor injection for services (e.g. `SurveyService`); field `@Autowired` is the older pattern seen in `SurveyService` — prefer constructor injection for new code. Note: the encounter submit logic lives inline in `SurveyController.updateEncounter()` (no separate service).
+- Javadoc on all public/protected methods.
+- Constructor injection for services; field `@Autowired` is the older pattern — prefer constructor injection for new code. Note: the encounter submit logic lives inline in `SurveyController.updateEncounter()` (no separate service).
 - Class names `PascalCase`, methods `camelCase`, constants `UPPER_SNAKE_CASE`.
 - Packages: `de.imi.mopat.{layer}` — never introduce new top-level layers.
 - Entities in `model/`, request payloads in `model/dto/`, maps via `helper/model/*DTOMapper` (JPA entities never cross controller boundaries).
 - Logging: SLF4J, `private static final Logger LOGGER = LoggerFactory.getLogger(ClassName.class);`.
 - Frontend (Prettier, `.prettierrc`):
   - **HTML/Thymeleaf** (`*.html`): 4-space indent, no tabs, `printWidth: 100`, one attribute per line, `bracketSameLine: false`.
-  - **JavaScript** (`*.js`): **tabs** for indentation, `tabWidth: 4`, `printWidth: 100`.
-  - Run `npx prettier --write <file>` (or the editor's Prettier integration) before committing any `.html`/`.js` change. The IDE code style (`.idea/codeStyles/intellij-java-google-style.xml`) is aligned to these values so IntelliJ's auto-format matches Prettier.
+  - **JavaScript** (`*.js`): tabs for indentation, `tabWidth: 4`, `printWidth: 100`.
+  - Run `npx prettier --write <file>` (or the editor's Prettier integration) before committing any `.html`/`.js` change.
 
 ## Google Java Style (apply to all new code)
-The codebase currently **violates** most Google Java Style rules. Existing code should be refactored to comply when touched. New code must follow these rules from the start:
+Existing code should be refactored to comply when touched. New code must follow these rules from the start.
 
 ### Import rules
-- **No wildcard imports.** The codebase has 28 files with `import *.java` (e.g. `SurveyController`, `ODMv132ToMoPatConverter`). Replace with explicit imports.
-- **Import ordering**: static imports first (sorted alphabetically), then non-static (sorted alphabetically). The codebase has inconsistent ordering in many files.
+- **No wildcard imports.** Use explicit imports.
+- **Import ordering**: static imports first (sorted alphabetically), then non-static (sorted alphabetically).
 - **No unused imports.** Remove them when touching a file.
 
 ### Javadoc
-- **Javadoc on all public/protected methods.** Currently ~50% of classes lack Javadoc on public methods. Add Javadoc to every public/protected method when touching the class.
-- **No empty Javadoc blocks** (`/** */`). Currently 95 exist. Either fill them or remove them.
+- **Javadoc on all public/protected methods.** Add Javadoc to every public/protected method when touching the class.
+- **No empty Javadoc blocks** (`/** */`). Either fill them or remove them.
 - Javadoc should describe *what* the method does, not *how*. Include `@param` and `@return` for methods with parameters or return values.
 
 ### Formatting
-- **Line length: max 100 chars.** Currently ~1,140 lines exceed 100. Break long lines at natural boundaries (after commas, operators, before method arguments).
-- **No trailing whitespace.** Currently 24 files have trailing spaces.
+- **Line length: max 100 chars.** Break long lines at natural boundaries (after commas, operators, before method arguments).
+- **No trailing whitespace.**
 - **No double blank lines.** Use exactly one blank line between methods. No blank line after `{` or before `}`.
 - **Braces on all `if`/`else`/`for`/`while`/`do`.** No single-line `if (x) return;` — always use braces.
 
 ### Naming
-- **Consistent casing.** The codebase has inconsistent naming:
-  - `EMail` (`UserDao.java:62`) vs `Email` (`UserDTOMapper.java:25`) — use `Email` (camelCase, not PascalCase in the middle).
-  - `Mailadress` (`EncounterScheduledExecutor.java:170`) — misspelling, use `Email`.
-  - `Mopat` (`MopatCompleteQuestionnaireImporter.java:47`) vs `MoPat` — use `MoPat`.
-- **Boolean getters**: use `isX()` for `boolean`, `getX()` for `Boolean`. Currently 84 places use `getIsEnabled()` — use `isEnabled()`.
-- **Mixed `final`/non-`final` params**: 69 methods mix them. Choose one convention: either all params `final` or none. Prefer no `final` on parameters (Google style).
+- **Consistent casing.** Prefer `Email` over `EMail`, `MoPat` over `Mopat`. Fix misspellings (e.g. `Mailadress` → `Email`) when touching a file.
+- **Boolean getters**: use `isX()` for `boolean`, `getX()` for `Boolean`.
+- **`final` params**: choose one convention per method. Prefer no `final` on parameters (Google style).
 
 ### Other
-- **No `System.out.println` in production code.** Currently 2 instances (`AnswerDaoImpl.java:29-33`). Use SLF4J. `QuestionController` uses a `Logger` (correct pattern).
+- **No `System.out.println` in production code.** Use SLF4J.
 - **No commented-out code.** Remove it or leave a Javadoc note explaining why it was removed.
-- **No TODO/FIXME in production code.** Currently 84 (24 files). Either fix the issue or create a ticket.
+- **No TODO/FIXME in production code.** Either fix the issue or create a ticket.
 
 ## Clean code (apply to all new code)
-The codebase has significant clean code violations. Existing code should be refactored when touched. New code must follow these rules:
+Existing code should be refactored when touched. New code must follow these rules.
 
 ### Method length
-- **Max 20 lines of logic per method.** Currently the longest is 910 lines (`ODMv132ToMoPatConverter.java`), with 10+ methods over 200 lines.
+- **Max ~20 lines of logic per method.**
 - **Extract methods** when a method does more than one thing. Each method should have a single, clear responsibility.
 - **Name extracted methods** to describe *what* they do, not *how*: `calculateDisplayDates()`, `validateFhirVersion()`, `buildExpressionTree()`.
 
 ### Parameter lists
-- **Max 5 parameters.** Currently 27 methods have >5 params (max 14 in `SurveyController`). Group related parameters into a DTO or command object. `QuestionController.previewDTO` is another multi-param controller method.
-  - Example: `ExportMappingController.handleUpload(MultipartFile file, String url, ExportTemplateType type, String name, ...)` → create a `TemplateUploadRequest` DTO.
+- **Max 5 parameters.** Group related parameters into a DTO or command object.
+  - Example: `ExportMappingController.handleUpload` has 8 params → create a `TemplateUploadRequest` DTO.
 
 ### Nesting
-- **Max 3 levels of nesting.** Currently the deepest is 9 levels (`ODMv132ToMoPatConverter.java:434`). Use early returns, guard clauses, or extract methods to flatten.
+- **Max 3 levels of nesting.** Use early returns, guard clauses, or extract methods to flatten.
   - Instead of `if (a) { if (b) { if (c) { ... } } }`, use `if (!a || !b || !c) return;` then `...`.
 
 ### Magic numbers
 - **No hardcoded numbers** (except 0, 1, -1, 2) without a named constant.
-  - Example: `QuestionnaireService.java:603` `resizeImage(uploadImage, 300)` → `private static final int MAX_LOGO_PIXELS = 300;`
-  - Example: `SurveyController.java:1052` `Thread.sleep(5000L)` → `private static final long EXPORT_WAIT_MS = 5000;`
+  - Example: `resizeImage(uploadImage, 300)` → `private static final int MAX_LOGO_PIXELS = 300;`
+  - Example: `Thread.sleep(5000L)` → `private static final long EXPORT_WAIT_MS = 5000;`
 
 ### God classes
-- **Max ~300 lines per class.** Currently 13+ classes exceed 500 lines:
-  - `ODMv132ToMoPatConverter.java` (2,012 lines) → split by FHIR version or by conversion step.
-  - `SurveyController.java` (~1,409 lines) → extract service.
-  - `QuestionnaireService.java` (865 lines) → split into `QuestionnaireCopyService`, `LogoService`, `QuestionnaireSorter`.
-  - `FhirR4bToMoPatConverter.java` / `FhirR5ToMoPatConverter.java` / `FhirDstu3ToMoPatConverter.java` (~1,370 lines each, near-identical) → extract common base class or shared methods.
+- **Max ~300 lines per class.** Split when a class exceeds this.
+  - `ODMv132ToMoPatConverter` → split by FHIR version or by conversion step.
+  - `SurveyController` → extract service.
+  - `QuestionnaireService` → split into `QuestionnaireCopyService`, `LogoService`, `QuestionnaireSorter`.
+  - `FhirR4bToMoPatConverter` / `FhirR5ToMoPatConverter` / `FhirDstu3ToMoPatConverter` (near-identical) → extract common base class or shared methods.
 - **One class, one responsibility.** If a class name needs "and" to describe it, split it.
 
 ### Duplication
-- **Extract shared logic into base classes or helper methods.** The three `Fhir*ToMoPatConverter` classes are ~90% identical. The three `Fhir*Helper` classes (657-665 lines each) are near-identical.
+- **Extract shared logic into base classes or helper methods.** The three `Fhir*ToMoPatConverter` and three `Fhir*Helper` classes are near-identical.
 - **When touching one of a duplicated set**, check if the fix should also apply to the others. If so, extract the common logic first.
 
 ## MVC layering (apply to all new code)
@@ -91,55 +90,53 @@ The codebase has a **fundamentally inverted layering**: controllers are fat god 
 - **No JPA entities in the model.** Controllers must not put raw entities in `model.addAttribute()`. Use DTOs.
 - **No `@Transactional` on controllers.** Transactions belong on service methods.
 
-### Current violations (what to fix when touching)
-When touching any of these, refactor to follow the rules above:
-
-| Controller | Lines | Violation | Fix |
-|---|---|---|---|
-| `SurveyController.java` | ~1,409 | 15 DAOs injected, **245-line `updateEncounter` with inline submit logic**, writes without transactions, `Thread.sleep` in request path | Extract submit logic to a service, remove DAOs, move file I/O to service |
-| `ExportMappingController.java` | 955 | 140-line `handleUpload` with file I/O + FHIR validation + rollback | Extract to `ExportTemplateService`, separate file storage from validation |
-| `QuestionnaireController.java` | 694 | 8+ DAO calls in `removeQuestionnaire` cascade, no `@Transactional` | Move cascade to `QuestionnaireService.removeQuestionnaire` with `@Transactional` |
-| `EncounterController.java` | 800 | Entity construction + `encounter.sendMail()` in controller, no transaction | Extract to `EncounterService`, move mail sending to service |
-| `QuestionController.java` | ~878 | 4-nested-loop reposition with N+1 DB access, image file deletion, `previewDTO` POST endpoint, `applyPreviewImage`, `toDataUri`, `setLocalizedBodyPartLabels` — all inline in controller | Extract to `QuestionService`, fix N+1 with batch query, move preview logic to service |
-| `ScoreController.java` | 321 | JPA `Expression` tree construction in controller | Extract to `ScoreService` |
-| `ClinicController.java` | 637 | Labeled-loop bundle filtering, DTO↔entity transformation | Extract to `ClinicService` |
-| `UserController.java` | 847 | Direct `UserDao`/`AclEntryDao`, token & LDAP logic | Extract to `UserService` |
-| `ConditionController.java` | 345 | 140-line GET handler with 5 DAO calls | Extract to `ConditionService` |
-| `StatisticController.java` | 204 | Date-interval computation in controller | Extract to `StatisticService` |
-| `PseudonymizationController.java` | 137 | Raw `httpClient.execute()` in controller | Extract to `PseudonymizationService` |
+### Controllers to refactor (when touching)
+| Controller | What to fix |
+|---|---|
+| `SurveyController` | Injects many DAOs; `updateEncounter` has inline submit logic, writes without a transaction, `Thread.sleep` in request path. Extract submit logic to a service, remove DAOs, move file I/O to service. |
+| `ExportMappingController` | `handleUpload` mixes file I/O + FHIR validation + rollback. Extract to `ExportTemplateService`, separate file storage from validation. |
+| `QuestionnaireController` | `removeQuestionnaire` cascade has multiple DAO calls, no `@Transactional`. Move cascade to `QuestionnaireService.removeQuestionnaire` with `@Transactional`. |
+| `EncounterController` | Entity construction + `encounter.sendMail()` in controller, no transaction. Extract to `EncounterService`, move mail sending to service. |
+| `QuestionController` | Nested-loop reposition with N+1 DB access, image file deletion, `previewDTO`/`applyPreviewImage`/`toDataUri` inline. Extract to `QuestionService`, fix N+1 with a batch query. |
+| `ScoreController` | JPA `Expression` tree construction in controller. Extract to `ScoreService`. |
+| `ClinicController` | Labeled-loop bundle filtering, DTO↔entity transformation. Extract to `ClinicService`. |
+| `UserController` | Direct `UserDao`/`AclEntryDao`, token & LDAP logic. Extract to `UserService`. |
+| `ConditionController` | Long GET handler with multiple DAO calls. Extract to `ConditionService`. |
+| `StatisticController` | Date-interval computation in controller. Extract to `StatisticService`. |
+| `PseudonymizationController` | Raw `httpClient.execute()` in controller. Extract to `PseudonymizationService`. |
 
 ### Service rules (what services SHOULD do)
 - **All business logic** lives in services.
-- **`@Transactional` on service methods** that perform multi-step writes. Currently zero service methods have `@Transactional` (the encounter submit logic lives in the controller without a transaction).
-- **`@Transactional(readOnly = true)`** on all read-only service methods. Currently zero in the codebase.
+- **`@Transactional`** on service methods that perform multi-step writes.
+- **`@Transactional(readOnly = true)`** on all read-only service methods.
 - **Services call DAOs**, not other services (unless necessary for orchestration).
 - **Services return DTOs**, not raw entities (when the caller is a controller).
 - **Services must not contain presentation logic** (string formatting for views, HTML generation, view model construction).
 
-### Current service violations
-| Service | Lines | Violation | Fix |
-|---|---|---|---|
-| `QuestionnaireService.java` | 865 | God class: CRUD + versioning + file I/O + sorting + HTML cleanup | Split into `QuestionnaireService` (CRUD), `QuestionnaireCopyService` (versioning), `LogoService` (file I/O), `QuestionnaireSorter` (sorting) |
-| `BundleService.java` | 406 | No `@Transactional` on `saveOrUpdateBundle`, spans two persistence units | Add `@Transactional`, handle cross-unit transaction manually |
-| `SurveyService.java` | 286 | No `@Transactional` despite writing (`startEncounterIfFirstAccess`) | Add `@Transactional` to write methods |
-| `QuestionnaireVersionGroupService.java` | 208 | No transactions on multi-write ops | Add `@Transactional` |
-| `UserService.java` | 198 | No `@Transactional` on `updateUserClinicRights` (N grant/revoke ops) | Add `@Transactional` |
-| `ConditionService.java` | 138 | 100-line `mergeCondition` if/else cascade, no transaction | Extract logic, add `@Transactional` |
+### Services to refactor (when touching)
+| Service | What to fix |
+|---|---|
+| `QuestionnaireService` | God class: CRUD + versioning + file I/O + sorting + HTML cleanup. Split into CRUD / versioning / logo / sorting. |
+| `BundleService` | No `@Transactional` on `saveOrUpdateBundle`, spans two persistence units. Add `@Transactional`, handle cross-unit transaction manually. |
+| `SurveyService` | No `@Transactional` despite writing (`startEncounterIfFirstAccess`). Add `@Transactional` to write methods. |
+| `QuestionnaireVersionGroupService` | No transactions on multi-write ops. Add `@Transactional`. |
+| `UserService` | No `@Transactional` on `updateUserClinicRights` (N grant/revoke ops). Add `@Transactional`. |
+| `ConditionService` | Long `mergeCondition` if/else cascade, no transaction. Extract logic, add `@Transactional`. |
 
 ### DAO rules
 - **DAOs are thin CRUD.** No business logic, no side effects, no other DAO calls.
-- **No file I/O in DAOs.** `ConfigurationDaoImpl.getLogo()` (lines 113-127) reads a file and base64-encodes it — move to service.
-- **No audit writes from reads.** `EncounterDaoImpl.getFinishedEncounterOlderThan` (lines 54-79) writes audit entries from a read query — move to service.
-- **No SQL string concatenation.** `ConfigurationDaoImpl` (lines 26-28) and `MoPatDaoImpl` (lines 76-77, 90-91) concatenate parameters into JPQL — use parameterized queries.
-- **`@Transactional(readOnly = true)`** on all read methods. Currently all reads use write transactions.
-- **No swallowing exceptions.** `MoPatDaoImpl.merge` (lines 148-152) catches all exceptions and logs — let them propagate.
+- **No file I/O in DAOs.** `ConfigurationDaoImpl.getLogo` reads a file and base64-encodes it — move to service.
+- **No audit writes from reads.** `EncounterDaoImpl.getFinishedEncounterOlderThan` writes audit entries from a read query — move to service.
+- **No SQL string concatenation.** `ConfigurationDaoImpl` and `MoPatDaoImpl` concatenate parameters into JPQL — use parameterized queries.
+- **`@Transactional(readOnly = true)`** on all read methods.
+- **No swallowing exceptions.** `MoPatDaoImpl.merge` catches all exceptions and logs — let them propagate.
 
 ### DTO rules
 - **DTOs must not hold JPA entities.** `QuestionnaireDTO.exportTemplates` holds `Set<ExportTemplate>` — replace with `List<ExportTemplateDTO>`.
 - **DTOs must not hold servlet types.** `AnswerDTO.imageFile` holds `MultipartFile` — accept the file in the controller, pass the processed data to the service.
-- **DTOs must not have side effects.** `EncounterDTO.setEncounterScheduledDTO` (line 210) sets `isAtHome` as a side effect — separate the concerns.
-- **DTOs must not do serialization.** `EncounterDTO.getJSON()` (line 295) uses a fresh `ObjectMapper` — use a dedicated mapper.
-- **Max ~100 lines per DTO.** `AnswerDTO` is 617 lines with 59 methods — split by question type.
+- **DTOs must not have side effects.** `EncounterDTO.setEncounterScheduledDTO` sets `isAtHome` as a side effect — separate the concerns.
+- **DTOs must not do serialization.** `EncounterDTO.getJSON` creates a fresh `ObjectMapper` — use a dedicated mapper.
+- **Max ~100 lines per DTO.** `AnswerDTO` is oversized — split by question type.
 
 ## Cross-cutting changes
 MoPat features span multiple layers. When making a change, trace the full impact:
@@ -153,7 +150,7 @@ MoPat features span multiple layers. When making a change, trace the full impact
 | DTO | `model/dto/AnswerDTO.java` | Add type-specific DTO fields |
 | Controller | `QuestionController.java` | Handle new type in edit/display; add to `previewDTO` if it has preview-relevant content |
 | Frontend | `WEB-INF/question/edit.html` | Add form fields for new type |
-| Frontend | `WEB-INF/fragments/tabOptions.html` | Question type tabs will pick up the new icon via `QuestionType.getIconPath()` |
+| Frontend | `WEB-INF/fragments/tabOptions.html` | Question type tabs pick up the new icon via `QuestionType.getIconPath()` |
 | Frontend | `src/main/webapp/images/form-svgs/` | Add SVG icon for the new type |
 | Frontend JS | `js/mobile/survey/selector.js` | Add answer selection logic |
 | Frontend JS | `js/mobile/survey/survey.js` | Add rendering logic |
@@ -263,12 +260,11 @@ MoPat features span multiple layers. When making a change, trace the full impact
 - **Branch naming**: `<issue-number>-<kebab-case-description>` (e.g. `325-no-internet-connection-dialog-is-not-working-reliably`). The issue number is the GitHub issue number.
 - **Release branches**: `v<MAJOR.MINOR.PATCH>` (e.g. `v3.3.9`). Created from the previous release branch (or `main` for a new minor/major), not from a feature branch.
 - **Feature branches are created from `main`** (or from a release branch if the work targets a specific release).
-- **PRs target `main`** for bug fixes and features. **Release branches** are merged into `main` as a separate PR (e.g. `Merge pull request #337 from imi-ms/v3.3.9`).
-- **Merge style**: standard merge commits (not squash, not rebase). The history shows `Merge pull request #NNN from imi-ms/<branch>` commits.
-- **Renovate** (`renovate.json`) manages dependency updates automatically — its branches follow `renovate/<dep-name>` naming.
+- **PRs target `main`** for bug fixes and features. **Release branches** are merged into `main` as a separate PR.
+- **Merge style**: standard merge commits (not squash, not rebase).
 - **Branch cleanup**: feature branches are typically deleted after merge. Release branches are kept.
 - **PR description**: include a brief summary of what the PR does. For bug fixes, reference the issue number. For releases, list the changes included.
-- **CI gates**: every PR runs unit tests (MariaDB service), builds a webapp image (GHCR), and runs Selenium E2E tests as a **matrix of 21 parallel jobs** (one per test file). All must pass before merge.
+- **CI gates**: every PR runs unit tests (MariaDB service), builds a webapp image (GHCR), and runs Selenium E2E tests as a matrix of parallel jobs (one per test file). All must pass before merge.
 
 ## Testing
 - JUnit in `src/test/java/de/imi/mopat/`, mirroring the main package layout.

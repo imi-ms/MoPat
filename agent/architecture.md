@@ -9,7 +9,7 @@ src/main/java/de/imi/mopat/
   config/       Spring wiring (AppConfig, MVC initializer, security, JPA data sources)
   controller/   MVC controllers; per-page Thymeleaf views
   service/      Transactional services (SurveyService — the only class in this package)
-  helper/controller/  Domain services, DTO mappers, utilities (~40 classes)
+  helper/controller/  Domain services, DTO mappers, utilities
   dao/          JPA DAO interfaces + impl/; dao/user/ for auth-related DAOs
   model/        JPA entities, dto/, dto/export/, enumeration/, score/, conditions/
   io/           Export engine: EncounterExporter, template importers, io/impl/ per format
@@ -33,7 +33,7 @@ data/                       Local docker mounts: db, images, upload, export/{FHI
 ## Core modules
 | Path | Responsibility | Key members |
 |---|---|---|
-| `controller/SurveyController.java` | Saves/finishes questionnaire answers (submit logic lives inline in this controller) | `updateEncounter`, `postEncounter` |
+| `controller/SurveyController.java` | Saves/finishes questionnaire answers (submit logic lives inline in this controller) | `updateEncounter` |
 | `helper/controller/QuestionnaireService.java` | Questionnaire/condition/score domain logic | questionnaire CRUD, versioning, `getUniqueLanguages` |
 | `helper/controller/BundleService.java` | Bundle domain logic | `getAvailableBundlesSplitIntoAssignedAndUnassigned`, `getBundlesByNameAndId` |
 | `dao/impl/EncounterDaoImpl.java` + `dao/EncounterDao.java` | Encounter + answer persistence | save, load by case/pseudonym |
@@ -42,7 +42,7 @@ data/                       Local docker mounts: db, images, upload, export/{FHI
 | `helper/controller/ApplicationContextService.java` | Bridges Spring beans to Thymeleaf | bean access from templates |
 | `helper/controller/HtmlUtilities.java` | HTML text extraction for validation | `getVisibleText` (strips tags, preserves line breaks, decodes entities) |
 | `io/impl/EncounterExporterTemplateFhirR4b.java` (+ R4/R5/Dstu3, HL7v2, ODM, REDCap) | Format-specific export templates | `EncounterExporter` orchestration |
-| `io/MetadataExporter*.java` | Export template/metadata export | per-format exporters |
+| `io/MetadataExporter.java` (+ `io/impl/MetadataExporter*` per format) | Export template/metadata export | per-format metadata exporters |
 | `validator/` | Input validation for all DTOs | `*Validator` bean-validation classes with text-length checks |
 | `cron/` | Scheduled maintenance | `StatisticFiller`, `FrequentEncounterDeletor`, `EncounterScheduledExecutor` |
 | `controller/RootController.java` | Global model attributes + demo mode flag | `isDemoInstance` (from `mopat.properties`) |
@@ -55,7 +55,7 @@ Scheduled jobs (`cron/`) refresh statistics and clean up encounters.
 ## State management
 - MySQL/MariaDB: 3 databases (`moPat` main, `moPat_user` auth/ACL, `moPat_audit` audit trail); c3p0 pooled, EclipseLink JPA.
 - Files: `data/upload` (questionnaire media), `data/images`, `data/export/*`.
-- Session: HTTP session (86400s), invalidated by `CustomSessionInvalidator` cron.
+- Session: HTTP session, invalidated by `CustomSessionInvalidator` cron.
 - Config: `mopat.properties` (defaults, env-var placeholders) overridable by `/etc/mopat/config.properties`.
 
 ## Search hints
@@ -72,7 +72,7 @@ Scheduled jobs (`cron/`) refresh statistics and clean up encounters.
 | Questionnaire deletion FK order | `QuestionnaireController.removeQuestionnaire` deletes conditions → export templates → scores → bundle questionnaires → version group → questionnaire (existing, correct order — no code change needed) |
 | Question type icons | `model/enumeration/QuestionType.java` (`getIconPath()` returns `/images/form-svgs/<type>.svg`) |
 | Question preview | `controller/QuestionController.previewDTO` (POST `/question/previewDTO`), `WEB-INF/question/previewModal.html`, `js/mobile/survey/model/question.js` (`getHTML(el, isPreview, language)`) |
-| Text length validation | `helper/controller/HtmlUtilities.getVisibleText` (backend), `js/helper/htmlUtilities.js` (frontend), `validator/*DTOValidator` (limits: description 2000, welcome/final 5000, question text 2000, invitation 2000) |
+| Text length validation | `helper/controller/HtmlUtilities.getVisibleText` (backend), `js/helper/htmlUtilities.js` (frontend), `validator/*DTOValidator` (limits defined as `MAX_*_LENGTH` constants in each validator) |
 | Demo mode | `mopat.properties` (`de.imi.mopat.isDemoInstance`), `controller/RootController.isDemoInstance`, `WEB-INF/navigation/admin.html`, `WEB-INF/mobile/user/login.html` |
 | ACL / permissions | `dao/user/Acl*.java`, `helper/controller/UserService.java` |
 | Cron jobs | `cron/`, schedule values in `resources/mopat.properties` |

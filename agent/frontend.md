@@ -18,7 +18,7 @@ MoPat is a classic **server-rendered Spring MVC + Thymeleaf** web application, p
 | Server framework | Spring Framework (MVC) | 6.2.19 |
 | Security | Spring Security | 6.5.11 |
 | Templating | Thymeleaf | 3.1.5.RELEASE |
-| Layout system | Thymeleaf Layout Dialect | 4.0.1 |
+| Layout system | Thymeleaf Layout Dialect | 3.4.0 |
 | Security dialect | thymeleaf-extras-springsecurity6 | 3.1.5.RELEASE |
 | CSS framework | Bootstrap 5 | (vendored, minified) |
 | CSS build | LESS → CSS (Maven plugin) | lesscss-maven-plugin 1.2.1 |
@@ -31,7 +31,7 @@ MoPat is a classic **server-rendered Spring MVC + Thymeleaf** web application, p
 | Barcodes | ZXing + jQuery Barcode | (vendored) |
 | Feature detection | Modernizr | 3.6.0 (custom build) |
 | SVG | svg.min.js | (vendored) |
-| i18n | Spring MessageSource + CookieLocaleResolver | 18 locales + default |
+| i18n | Spring MessageSource + CookieLocaleResolver | multiple locales + default |
 
 **No Node/npm/webpack/gulp.** No CDN. No WebSockets. All static assets are locally vendored.
 
@@ -73,16 +73,16 @@ Controller return strings map directly: `return "bundle/list"` → `/WEB-INF/bun
 
 ## Template Structure
 
-All 87 templates live under `src/main/webapp/WEB-INF/`. No templates exist outside this directory.
+All templates live under `src/main/webapp/WEB-INF/`. No templates exist outside this directory.
 
 ### Layout templates (`WEB-INF/layout/`)
 
 | File | Used by | Purpose |
 |---|---|---|
-| `main.html` | Admin views (31 files) | Full admin layout: header, nav, content, footer, scripts |
+| `main.html` | Admin views | Full admin layout: header, nav, content, footer, scripts |
 | `admin.html` | `admin/index.html` | Admin-specific (swaps nav) |
-| `error.html` | Error views (6 files) | Error page layout |
-| `mobile.html` | Mobile views (6 files) | Mobile layout with zxing barcode |
+| `error.html` | Error views | Error page layout |
+| `mobile.html` | Mobile views | Mobile layout with zxing barcode |
 | `mobileQuestionnaire.html` | `mobile/survey/questionnaire.html` | Survey-specific layout |
 | `mobileUser.html` | `mobile/user/*` | User management layout |
 | `login.html` | `mobile/user/login.html`, `pinlogin.html` | Login layout |
@@ -91,7 +91,7 @@ All 87 templates live under `src/main/webapp/WEB-INF/`. No templates exist outsi
 
 ### Layout dialect usage
 
-The **Thymeleaf Layout Dialect** is the only fragment system used. There are **zero** occurrences of `th:insert` or `th:replace` in the entire codebase.
+The **Thymeleaf Layout Dialect** is the only fragment system used. `th:insert` and `th:replace` are not used anywhere — always use `layout:insert`/`layout:replace`.
 
 - `layout:decorate="~{layout/main}"` — view decorates a base layout
 - `layout:fragment="content"` — named slot in the base layout
@@ -106,7 +106,7 @@ The **Thymeleaf Layout Dialect** is the only fragment system used. There are **z
 
 ### Fragment directories
 
-- **`WEB-INF/fragments/`** (18 files) — reusable UI components:
+- **`WEB-INF/fragments/`** — reusable UI components:
   - `header.html`, `footer.html` — admin header/footer (markup only, no `<link>` tags)
   - `mobileHeader.html`, `mobileFooter.html` — mobile header/footer
   - `resourceFragment.html` — resource registry for **custom LESS-compiled CSS** (`/css/admin/`, `/css/mobile/`) and **custom JS**. Vendored libraries (Bootstrap, DataTables, Summernote, FileInput) and jQuery are included directly in the layout templates (`layout/main.html`, `layout/mobile.html`, etc.) — see below.
@@ -117,9 +117,9 @@ The **Thymeleaf Layout Dialect** is the only fragment system used. There are **z
   - `configurationTypes.html`, `clinicConfigurationTypes.html`, `processConfigurations.html`, `processClinicConfigurations.html`
   - `selectOptions.html`, `showExpression.html`, `downloadQuestionnaireModal.html`
   - `tabOptions.html` — horizontally scrollable question-type selector with drag-to-scroll, arrow navigation and collapsible descriptions; used instead of a dropdown on `question/edit.html`. Fragment signature: `tabOptions(path, items, itemValue, itemLabel, itemIcon, localize, onChangeFunction, id, clazz, currentValue)`
-- **`WEB-INF/question/`** (3 files) — `edit.html`, `list.html`, `previewModal.html` (642-line modal that renders the full mobile survey UI at various screen sizes; fragment `previewModalButton` provides the button + dropdown for size presets)
-- **`WEB-INF/navigation/`** (3 files) — nav bars: `admin.html`, `mobileAdmin.html`, `mobileNavigation.html`
-- **`WEB-INF/helper/`** (6 files) — tiny functional fragments:
+- **`WEB-INF/question/`** — `edit.html`, `list.html`, `previewModal.html` (a modal that renders the full mobile survey UI at various screen sizes; fragment `previewModalButton` provides the button + dropdown for size presets)
+- **`WEB-INF/navigation/`** — nav bars: `admin.html`, `mobileAdmin.html`, `mobileNavigation.html`
+- **`WEB-INF/helper/`** — tiny functional fragments:
   - `var.html` — `add(key=..., value=...)` / `remove(key=...)` for the global `vars` map
   - `localeHelper/` — localized text display, flag names, default text
 
@@ -152,32 +152,27 @@ Two separate mechanisms — **do not confuse them**:
 
 ---
 
-## Thymeleaf Attribute Usage (counts across all 87 files)
+## Thymeleaf Attribute Usage
 
-| Attribute | Count | Usage |
-|---|---|---|
-| `th:block` | 2247 | Structural blocks (most common) |
-| `th:text` | 993 | Text rendering with i18n |
-| `th:if` | 354 | Conditional rendering |
-| `th:href` | 204 | URLs with `@{...}` |
-| `th:value` | 190 | Form field values |
-| `th:each` | 169 | Iteration |
-| `th:name` | 152 | Manual form field names (nested lists) |
-| `th:id` | 155 | Element IDs |
-| `th:src` | 94 | Static resource URLs |
-| `th:field` | 95 | Spring form binding (`*{...}`) |
-| `th:attr` | 88 | Data attributes, dynamic attributes |
-| `th:data-*` | 88 | Data attributes |
-| `th:with` | 82 | Local variable declarations |
-| `th:title` | 69 | Tooltip titles |
-| `th:unless` | 67 | Inverse conditional |
-| `th:case` | 48 | Switch cases |
-| `th:classappend` | 41 | Conditional class appending |
-| `th:inline` | 39 | Inline JavaScript expressions |
-| `th:object` | 30 | Spring form object binding |
-| `th:utext` | 24 | Unescaped text (rich HTML) |
-| `th:onClick` | 19 | Inline click handlers |
-| `th:action` | 7 | Form action (most use plain `action="edit"`) |
+The following Thymeleaf attributes are used throughout the templates. The most common patterns:
+
+- `th:block` — structural blocks (most common attribute)
+- `th:text` — text rendering with i18n
+- `th:if` / `th:unless` — conditional rendering
+- `th:href` / `th:src` — URLs and static resource URLs with `@{...}`
+- `th:value` / `th:name` / `th:id` — form field values, manual form field names (nested lists), element IDs
+- `th:each` — iteration
+- `th:field` — Spring form binding (`*{...}`)
+- `th:attr` / `th:data-*` — data attributes, dynamic attributes
+- `th:with` — local variable declarations
+- `th:title` — tooltip titles
+- `th:case` — switch cases
+- `th:classappend` — conditional class appending
+- `th:inline` — inline JavaScript expressions
+- `th:object` — Spring form object binding
+- `th:utext` — unescaped text (rich HTML)
+- `th:onClick` — inline click handlers
+- `th:action` — form action (most forms use plain `action="edit"`)
 
 ### Form binding patterns
 
@@ -205,7 +200,7 @@ th:text="${messages.get(#locale, 'bundle.heading.title', 'Bundles')}"
 sec:authorize="hasRole('ROLE_ADMIN')"
 ```
 
-**Inline JavaScript** (38 files):
+**Inline JavaScript**:
 ```html
 <script th:inline="javascript">
   var contextPath = /*[[${contextPath}]]*/ "";
@@ -223,7 +218,7 @@ sec:authorize="hasRole('ROLE_ADMIN')"
 
 ### Build pipeline
 
-- **Source**: `src/main/resources/less/` (15 source `.less` files, 24 total including build-generated `includes/` copies)
+- **Source**: `src/main/resources/less/` (source `.less` files in `admin/` and `mobile/`, plus shared `includes/` partials copied into both at build)
 - **Compiled output**: `target/MoPat/css/` (generated at Maven `compile` phase)
 - **Plugin**: `biz.gabrys.maven.plugins:lesscss-maven-plugin:1.2.1`
 - **No Gulp, no Webpack, no Sass, no CSS preprocessors other than LESS**
@@ -271,7 +266,7 @@ Each top-level `.less` file does:
 | Failure | `#FBE3E4 / #FBC2C4 / #8a1f11` | Alerts |
 | Conflict | `#fcf8e3 / #f5e79e / #eb9316` | Alerts |
 
-All theming is via **LESS variables (`@var`)**, not CSS custom properties. Only 4 references to `var(--...)` exist (Bootstrap's `--bs-gutter-x` in `layout.less`).
+All theming is via **LESS variables (`@var`)**, not CSS custom properties. A few references to `var(--...)` exist (Bootstrap's `--bs-gutter-x` in `layout.less`, scroll-shadow vars in `elements.less`).
 
 ### Design tokens (LESS variables)
 
@@ -332,12 +327,12 @@ All theming is via **LESS variables (`@var`)**, not CSS custom properties. Only 
 
 | File | Purpose |
 |---|---|
-| `js/mobile/survey/survey.js` | **Core survey engine** (1,153 lines): question rendering, AJAX submission, debounce, retry |
+| `js/mobile/survey/survey.js` | **Core survey engine**: question rendering, AJAX submission, debounce, retry |
 | `js/mobile/survey/navigation.js` | Nav bar title, progress, prev/next buttons |
 | `js/mobile/survey/selector.js` | Answer selection per question type |
 | `js/mobile/survey/selectBundle.js` | Bundle selection UI, language lists |
 | `js/mobile/survey/helpMode.js` | Help mode overlay config |
-| `js/mobile/survey/model/*.js` (10 files) | JS model objects mirroring backend DTOs: `Bundle`, `BundleQuestionnaire`, `Encounter`, `Questionnaire`, `Question`, `Answer`, `Response`, `Condition`, `Configuration`, `PointOnImage` |
+| `js/mobile/survey/model/*.js` | JS model objects mirroring backend DTOs: `Bundle`, `BundleQuestionnaire`, `Encounter`, `Questionnaire`, `Question`, `Answer`, `Response`, `Condition`, `Configuration`, `PointOnImage` |
 | `js/mobile/helper/survey/mobileApplication.js` | Internet probe (sync `$.get` on `/images/logo.svg`), canvas → base64 |
 | `js/mobile/helper/pseudonymization.js` | Sync AJAX to pseudonymization service |
 | `js/mobile/helper/user.js` / `login.js` / `footer.js` | Mobile page init (jQuery Mobile-style events) |
@@ -378,7 +373,7 @@ Configured in `AppConfig.addResourceHandlers()`:
 ### Server-side (primary)
 
 - **MessageSource** `.properties` bundles in `src/main/resources/message/`:
-  - `messages.properties` (default/fallback) + 18 locale variants: `ar`, `dari`, `de_DE`, `en_GB`, `es_ES`, `fa_IR`, `fr_FR`, `hi_IN`, `it_IT`, `ku`, `nl_NL`, `no_NO`, `pl_PL`, `pt_PT`, `ru_RU`, `sq_AL`, `sv_SE`, `tr_TR`
+  - `messages.properties` (default/fallback) + one `messages_<locale>.properties` per supported locale (e.g. `de_DE`, `en_GB`, `ar`, `tr_TR`, …)
   - `message/language/countryCodes_*.properties` and `languageCodes_*.properties`
   - `message/validation/validationMessages_*.properties`
 - **Locale resolver**: `CookieLocaleResolver` (default `de_DE`)
@@ -422,8 +417,8 @@ src/main/webapp/
     ├── configuration/ — edit.html
     ├── encounter/  — completed, list, mailCanceled, mailReactivated, schedule, show
     ├── error/      — accessdenied, clinicNotFound, internalservererror, maintenance, pagenotfound, sessionTimeout
-    ├── fragments/  — 18 fragment files (header, footer, forms, structures, resourceFragment, tabOptions, bodyImages, etc.)
-    ├── helper/     — var.html, localeHelper/ (5 files)
+    ├── fragments/  — fragment files (header, footer, forms, structures, resourceFragment, tabOptions, bodyImages, etc.)
+    ├── helper/     — var.html, localeHelper/
     ├── invitation/ — edit.html, list.html
     ├── layout/     — 9 layout templates (main, admin, error, mobile, mobileQuestionnaire, mobileUser, login, pinlogin, editQuestion)
     ├── mapping/    — list.html, map.html, uploadtemplate.html
@@ -474,7 +469,7 @@ src/main/webapp/js/
 3. **Stray image**: `src/main/webapp/images/flagicons/ NC.png` has a leading space in the filename.
 4. **Inert properties**: `spring.thymeleaf.*` in `application.properties` are not consumed (no Spring Boot). `LEGACYHTML5` mode in properties doesn't match `HTML` mode in `AppConfig.java`.
 5. **Vestigial fonts**: `glyphicons-halflings-regular.*` (BS3) in `css/fonts/` are not referenced in any template.
-6. **Stale version string**: `resourceFragment.html` line 28 references `/css/mobile/previewModal.css` with a version that does not match the rest of the resources. Update it when bumping the next version.
+6. **Stale version string**: `resourceFragment.html` references `/css/mobile/previewModal.css` with a version that does not match the rest of the resources. Update it when bumping the next version.
 
 ---
 
@@ -516,7 +511,7 @@ src/main/webapp/js/
 
 ### Adding a new i18n message
 
-1. Add to `src/main/resources/message/messages.properties` (and all 18 locale variants)
+1. Add to `src/main/resources/message/messages.properties` (and all locale variants)
 2. Use in templates: `${messages.get(#locale, 'key', 'Fallback')}`
 3. For JS: add to the `strings` array in `fragments/surveyMessages.html`
 

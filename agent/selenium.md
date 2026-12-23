@@ -2,12 +2,12 @@
 
 ## Overview
 
-Python `unittest` (stdlib, not pytest) with Selenium WebDriver 4.24.0 via Selenoid (remote Chrome). Each test runs as a **separate process** in its own Docker Compose stack. Tests run **in parallel** in CI (one job per test file, max 21 concurrent).
+Python `unittest` (stdlib, not pytest) with Selenium WebDriver 4.24.0 via Selenoid (remote Chrome). Each test runs as a **separate process** in its own Docker Compose stack. Tests run **in parallel** in CI (one job per test file).
 
 **No page-object pattern** — instead a **two-tier helper architecture**:
 - `helper/<Feature>.py` — selectors class + Helper class + AssertHelper subclass
-- `base_test.py` (293 lines) — base classes, driver setup, helper initialization
-- `test_<feature>.py` (21 files) — one class per file, each inheriting `CustomChromeTest`
+- `base_test.py` — base classes, driver setup, helper initialization
+- `test_<feature>.py` — one class per file, each inheriting `CustomChromeTest`
 
 **No direct DB access.** Test data is created in the UI with timestamp-suffixed names and cleaned up in `finally` blocks.
 
@@ -33,7 +33,7 @@ selenium/
 │   ├── Login.py                    — LoginHelper (used in base_test.py)
 │   ├── Navigation.py               — NavigationHelper, nav-bar/table selectors
 │   ├── Preview.py                    — PreviewHelper, PreviewAssertHelper, PreviewSelectors, PREVIEW_PRESETS
-│   ├── Question.py                 — QuestionHelper/AssertHelper, QuestionType enum (1594 lines)
+│   ├── Question.py                 — QuestionHelper/AssertHelper, QuestionType enum
 │   ├── Questionnaire.py            — QuestionnaireHelper/AssertHelper
 │   ├── Score.py                    — ScoreHelper/AssertHelper, ExpressionType
 │   ├── SeleniumUtils.py            — Core utilities + Error/SearchBox selectors
@@ -44,9 +44,9 @@ selenium/
 ├── resources/odm_mapping.xml       — ODM 1.3.2 template for export test
 ├── secrets/secret.json             — admin/admin123, user/user1234
 ├── requirements.txt                — selenium==4.24.0, webdriver-manager==4.0.2
-├── base_test.py                    (293 lines) — shared base: IMISeleniumBaseTest, CustomTest,
-│                                             IMISeleniumChromeTest, CustomChromeTest, CustomTestResult
-└── test_*.py                       (21 files)   — one test class per file
+├── base_test.py                    — shared base: IMISeleniumBaseTest, CustomTest,
+│                                     IMISeleniumChromeTest, CustomChromeTest, CustomTestResult
+└── test_*.py                       — one test class per file
 ```
 
 ---
@@ -143,7 +143,7 @@ class <Feature>AssertHelper(<Feature>Helper):
 - `drag_and_drop` — ActionChains for question reordering
 - `scroll_to_element` / `scroll_to_bottom`
 
-### `Preview.py` helper (486 lines)
+### `Preview.py` helper
 
 Dedicated helper for the question preview modal:
 
@@ -199,7 +199,7 @@ Data is created at runtime through the UI. No test DB, no SQLAlchemy, no pymysql
 
 ---
 
-## Tested Features (21 test files)
+## Tested Features
 
 | Area | File |
 |---|---|
@@ -271,7 +271,7 @@ Data is created at runtime through the UI. No test DB, no SQLAlchemy, no pymysql
 ### CI
 
 - Runs on every PR via `.github/workflows/pr_checks.yml`.
-- Three jobs: `unit-tests` → `build-webapp-image` (pushes to GHCR) → `selenium-tests` (matrix: one job per test file, max 21 parallel).
+- Three jobs: `unit-tests` → `build-webapp-image` (pushes to GHCR) → `selenium-tests` (matrix: one job per test file, run in parallel).
 - Each Selenium job pulls the prebuilt image from GHCR (`ghcr.io/imi-ms/mopat-testenv:pr-<number>`).
 - Docker Compose stack: Selenoid (with video recorder) + MariaDB (with `db/` init scripts) + prebuilt webapp image.
 - Readiness gates: `curl -f http://localhost:8080` and `curl -f http://localhost:4444/status`.
@@ -286,6 +286,6 @@ Data is created at runtime through the UI. No test DB, no SQLAlchemy, no pymysql
 - `helper/config.py` reads `secret.json` from CWD (unused).
 - `Statistic.py` has no helper class (selectors only).
 - `MAPPED_NODES` defined twice in `ExportMapper.py`.
-- IMAGE, BODY_PART, BARCODE question types excluded from the per-type test loop.
+- `QuestionType.IMAGE` is excluded from the per-type test loop (the others run).
 - `test_questionnaire_export_automatic_mapping` has no cleanup.
-- `CustomTest.tearDown` in `base_test.py` is a no-op stub (driver quit happens in `IMISeleniumBaseTest.tearDown`).
+- `CustomTest.tearDown` in `base_test.py` calls `self.driver.quit()`, mirroring `IMISeleniumBaseTest.tearDown` (redundant but harmless).

@@ -17,3 +17,4 @@ You are a precise coding assistant for MoPat, a Java 17 / Spring MVC web app tha
 - Prohibited actions, security, scope limits → `agent/safety.md`
 - Session context, knowledge persistence, keeping the brain fresh → `agent/memory.md`
 - PR review (analyzing diffs, review rules, output format) → `agent/pr-review.md`
+- Ticket format and rules (how to write a GitHub ticket) → `agent/ticket-conventions.md`
