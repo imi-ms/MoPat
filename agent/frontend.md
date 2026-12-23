@@ -109,7 +109,7 @@ The **Thymeleaf Layout Dialect** is the only fragment system used. There are **z
 - **`WEB-INF/fragments/`** (18 files) — reusable UI components:
   - `header.html`, `footer.html` — admin header/footer (markup only, no `<link>` tags)
   - `mobileHeader.html`, `mobileFooter.html` — mobile header/footer
-  - `resourceFragment.html` — **central resource registry** (CSS/JS bundles)
+  - `resourceFragment.html` — resource registry for **custom LESS-compiled CSS** (`/css/admin/`, `/css/mobile/`) and **custom JS**. Vendored libraries (Bootstrap, DataTables, Summernote, FileInput) and jQuery are included directly in the layout templates (`layout/main.html`, `layout/mobile.html`, etc.) — see below.
   - `forms.html` — form field generators (`inputWithLabel`, `textareaWithLabel`, `checkbox`, `errorField`)
   - `structures.html` — structural fragments (`newOrPersistedLocalableBlock`, `mobileOptionsMenu`)
   - `deleteModal.html` — delete confirmation modal
@@ -134,6 +134,21 @@ This fragment defines five named fragments that are included by the layout templ
 - **`mobileJS`**: full mobile survey stack (login, user, footer, pseudonymization, mobileApplication, selectBundle, helpMode, questionStyleEnhancer, navigation, selector, survey.js, all model/*.js, stepsizeRounding, freeTextCleaner)
 
 All resources use a **hardcoded cache-busting version** `?version=<current-version>`.
+
+### Where CSS and JS are included (which file to edit)
+
+Two separate mechanisms — **do not confuse them**:
+
+| Kind of asset | Where it is loaded | How to add |
+|---|---|---|
+| **Vendored libraries** (Bootstrap, bootstrap-icons, FileInput, DataTables, Summernote, jQuery, Modernizr, Sortable, svg.min.js) | Hardcoded `<link>`/`<script>` tags in the **layout templates** (`WEB-INF/layout/main.html` for admin, `layout/mobile.html`, `layout/login.html`, `layout/pinlogin.html`, `layout/error.html` for mobile/error) | Add the vendored file to `src/main/webapp/css/` or `src/main/webapp/js/`, then add a `<link th:href="@{/css/...?version=<current>}" />` / `<script th:src="@{/js/...?version=<current>}">` to the **every** layout that needs it (there is no shared include for these — duplicate the tag per layout). |
+| **Custom MoPat CSS** (compiled from LESS in `src/main/resources/less/`) | `fragments/resourceFragment.html`, fragment `adminCSS` (admin views) / `mobileCSS` (mobile views) / `previewCSS` (question edit preview) | Add a new `.less` file under `src/main/resources/less/admin/` or `less/mobile/`, then add a `<link rel="stylesheet" th:href="@{/css/admin/<name>.css?version=<current>}">` to the matching fragment in `resourceFragment.html`. |
+| **Custom MoPat JS** | `fragments/resourceFragment.html`, fragment `adminJS` (admin views) / `mobileJS` (mobile views) | Add the file under `src/main/webapp/js/helper/` (admin) or `js/mobile/...` (mobile), then add a `<script defer th:src="@{/js/...?version=<current>}">` to the matching fragment in `resourceFragment.html`. |
+
+**Summary of "where to add CSS":**
+- New **custom** CSS → new file in `src/main/resources/less/admin/` or `less/mobile/` + a `<link>` line in `fragments/resourceFragment.html` (`adminCSS` or `mobileCSS` fragment).
+- New **vendored** CSS (third-party library) → place in `src/main/webapp/css/<lib>/` + a `<link>` line in **each** layout template that should load it (`main.html`, `mobile.html`, `login.html`, `pinlogin.html`, `error.html`).
+- Never create raw `.css` files under `src/main/webapp/css/` for MoPat code — LESS sources in `src/main/resources/less/` are the source of truth; `target/MoPat/css/` and the compiled copies in `webapp/css/admin|mobile` are build output.
 
 ---
 
