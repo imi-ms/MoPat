@@ -793,7 +793,7 @@ public class SurveyController {
 
         // If the bundle language is null or empty, stay on the current site
         if (bundleLanguage == null || bundleLanguage.isEmpty()) {
-            return "mobile/survey/encounter";
+            return "redirect:/mobile/survey/encounter";
         }
         // If an incomplete encounter is selected, load it from the database
         // and add it

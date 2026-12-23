@@ -904,7 +904,7 @@
 																/>
 
 																<input
-																	th:unleass="${not #lists.isEmpty(exportRules?.exportRules?.get(counter.get()))}"
+																	th:unless="${not #lists.isEmpty(exportRules?.exportRules?.get(counter.get()))}"
 																	th:each="exportField: ${export.getExportFieldsByAnswer(answer)}"
 																	type="hidden"
 																	th:name="|exportRules[${counter.get()}].exportField|"
