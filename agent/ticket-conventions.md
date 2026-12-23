@@ -1,5 +1,7 @@
 # Ticket Conventions
 
+Tickets live on GitHub (issues), not in the repository. This file defines the format and rules for writing them.
+
 ## Format
 
 ```markdown
