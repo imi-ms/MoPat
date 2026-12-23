@@ -370,28 +370,90 @@ Configured in `AppConfig.addResourceHandlers()`:
 
 ## i18n (Internationalization)
 
-### Server-side (primary)
+All user-facing text is internationalized. Do **not** hardcode text in templates — always go through the message bundles below.
 
-- **MessageSource** `.properties` bundles in `src/main/resources/message/`:
-  - `messages.properties` (default/fallback) + one `messages_<locale>.properties` per supported locale (e.g. `de_DE`, `en_GB`, `ar`, `tr_TR`, …)
-  - `message/language/countryCodes_*.properties` and `languageCodes_*.properties`
-  - `message/validation/validationMessages_*.properties`
-- **Locale resolver**: `CookieLocaleResolver` (default `de_DE`)
-- **Locale change**: `LocaleChangeInterceptor` (paramName=`lang`)
+### Message files (general logic)
 
-### Frontend
+Message bundles are Spring `ReloadableResourceBundleMessageSource` `.properties` files under `src/main/resources/message/`. `AppConfig` wires three of them:
 
-- `localization.js` — UI for editing content per language (localized form fields)
-- `application.js` — maps server locale codes to widget locale codes (Summernote, datepicker)
-- FileInput locales: `js/bootstrap/locales/de.js`, `es.js`
-- Summernote locales: `summernote-de-DE.min.js`, `summernote-es-ES.min.js`
-- `#localeChanger` dropdown in mobile UI (read by `selectBundle.js`/`user.js`)
+| Bundle | Base name | Purpose |
+|---|---|---|
+| Main UI text | `classpath:message/messages` | Every user-facing label, heading, button, help text |
+| Validation messages | `classpath:message/validation/validationMessages` | Bean-Validation (`@Valid`) error text, shown in forms |
+| Language/country lists | `classpath:message/language/languageCodes` + `countryCodes` | Human-readable names for language & country dropdowns |
 
-### Thymeleaf message pattern
+Each bundle has a **default file** plus one file **per locale**, named `<basename>_<locale>.properties`:
 
+- `messages.properties` — the **default/fallback** bundle. In practice it holds the **English** text and is what the message source returns when a locale file is missing a key (the source is configured with `defaultLocale = Locale.ENGLISH`, `fallbackToSystemLocale = false`).
+- `messages_de_DE.properties`, `messages_es_ES.properties`, `messages_fr_FR.properties`, … — one per supported locale.
+- The same `<basename>_<locale>.properties` convention is used by `validationMessages_*` and `languageCodes_*`/`countryCodes_*`.
+
+**Locale resolution:**
+
+- `CookieLocaleResolver` — the user's locale is stored in a cookie (default `de_DE`).
+- `LocaleChangeInterceptor` (paramName `lang`) — a request param `?lang=xx_XX` changes the locale for that user.
+- In Thymeleaf, the current locale is exposed as **`#locale`** (a `java.util.Locale`), e.g. `#locale`, `#locale.language`, `#locale.toString()`.
+
+### How to add a new message
+
+1. **Add the key to the default (English) bundle** `src/main/resources/message/messages.properties`:
+   ```properties
+   questionnaire.heading.newFeature=New feature
+   ```
+2. **Add at least German, English, and Spanish** translations (the minimum set; add more locales as needed):
+   ```properties
+   # messages.properties            (English — default/fallback)
+   questionnaire.heading.newFeature=New feature
+
+   # messages_de_DE.properties      (German)
+   questionnaire.heading.newFeature=Neue Funktion
+
+   # messages_es_ES.properties      (Spanish)
+   questionnaire.heading.newFeature=Nueva función
+   ```
+   - Use the **dotted key namespace** of the area you're in (e.g. `questionnaire.*`, `layout.label.*`, `statistic.*`, `user.label.*`). This keeps keys grouped and predictable.
+   - The English `messages.properties` entry is mandatory: it is the fallback for every other locale, so a missing translation never renders blank.
+   - If the message has **placeholders**, use `__...__` (double underscore) markers in the bundle text — these are what `buildArguments(...)` in the templates fills in (see below).
+3. **Validation messages** go in `validation/validationMessages_*.properties` instead (same locale suffix convention).
+4. Commit all changed locale files together. Do not add a key to a locale file without also adding it to the default `messages.properties`.
+
+### How to use messages in Thymeleaf
+
+The main helper is **`messages`**, a `ThymeleafMessageHelper` bean placed on every page by `RootController` (`@ModelAttribute("messages")`). It wraps the `MessageSource` and **always takes an explicit English fallback as the last argument** — so even if the key is missing from every bundle, the UI still shows the English default.
+
+**Basic usage (no placeholders):**
 ```html
-th:text="${messages.get(#locale, 'key', 'Fallback text')}"
+<!-- text -->
+<h1 th:text="${messages.get(#locale, 'questionnaire.heading.newFeature', 'New feature')}">New feature</h1>
+
+<!-- page title (the standard title pattern) -->
+<th:block th:with="title=${messages.get(#locale, 'statistic.heading.statistic', 'Statistics')}">
 ```
+
+**With placeholders** — pass an `Object[]` built via `messages.buildArguments(...)`, and mark the spots in the bundle with `__...__`:
+```properties
+# messages.properties
+user.label.domainUser=User of domain __
+```
+```html
+th:with="message=${messages.get(#locale, 'user.label.domainUser',
+             messages.buildArguments('__${domain}__'), 'User of domain')}"
+```
+
+**Notes / rules:**
+
+- Always pass `#locale` as the first argument and the English text as the last (fallback) argument. Never omit the fallback.
+- The fallback **must match** the English value in `messages.properties` so the rendered text is identical whether the key is found or not.
+- Spring's `#{message.key}` tag is also available (used in a few places, mostly for `localization.languageCode.*`/`countryCode.*`), but the `messages.get(#locale, key, fallback)` form is the project's standard because it carries the English fallback. Prefer `messages.get`.
+- For messages consumed by **JavaScript** (not just Thymeleaf text), use the `fragments/surveyMessages.html` pattern: a `strings` array built with `th:inline="javascript"` from `messages.get(...)` calls, then read from JS.
+
+### Frontend (JS-side) i18n
+
+- `localization.js` — UI for editing content per language (localized form fields in questionnaires).
+- `application.js` — maps server locale codes to widget locale codes (Summernote, datepicker).
+- FileInput locales: `js/bootstrap/locales/de.js`, `es.js`.
+- Summernote locales: `summernote-de-DE.min.js`, `summernote-es-ES.min.js`.
+- `#localeChanger` dropdown in the mobile UI (read by `selectBundle.js`/`user.js`) — drives the `lang` param / cookie change.
 
 ---
 
@@ -511,9 +573,11 @@ src/main/webapp/js/
 
 ### Adding a new i18n message
 
-1. Add to `src/main/resources/message/messages.properties` (and all locale variants)
-2. Use in templates: `${messages.get(#locale, 'key', 'Fallback')}`
-3. For JS: add to the `strings` array in `fragments/surveyMessages.html`
+See the **i18n** section above for the full rules. In short:
+1. Add the key to the English default `messages.properties` (mandatory — it's the fallback for all locales).
+2. Add at least German (`messages_de_DE.properties`), English, and Spanish (`messages_es_ES.properties`).
+3. Use in templates: `${messages.get(#locale, 'key', 'English fallback')}` (fallback must match the English text).
+4. For JS: add to the `strings` array in `fragments/surveyMessages.html`.
 
 ### Do NOT
 
