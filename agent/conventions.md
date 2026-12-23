@@ -8,7 +8,10 @@
 - Packages: `de.imi.mopat.{layer}` — never introduce new top-level layers.
 - Entities in `model/`, request payloads in `model/dto/`, maps via `helper/model/*DTOMapper` (JPA entities never cross controller boundaries).
 - Logging: SLF4J, `private static final Logger LOGGER = LoggerFactory.getLogger(ClassName.class);`.
-- Frontend: Prettier (`.prettierrc`) — HTML 4-space, one attribute per line, printWidth 100; JS tabs, printWidth 100.
+- Frontend (Prettier, `.prettierrc`):
+  - **HTML/Thymeleaf** (`*.html`): 4-space indent, no tabs, `printWidth: 100`, one attribute per line, `bracketSameLine: false`.
+  - **JavaScript** (`*.js`): **tabs** for indentation, `tabWidth: 4`, `printWidth: 100`.
+  - Run `npx prettier --write <file>` (or the editor's Prettier integration) before committing any `.html`/`.js` change. The IDE code style (`.idea/codeStyles/intellij-java-google-style.xml`) is aligned to these values so IntelliJ's auto-format matches Prettier.
 
 ## Google Java Style (apply to all new code)
 The codebase currently **violates** most Google Java Style rules. Existing code should be refactored to comply when touched. New code must follow these rules from the start:
