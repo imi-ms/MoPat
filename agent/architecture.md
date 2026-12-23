@@ -8,11 +8,15 @@ pom.xml                     Maven build (WAR), all deps and versions
 src/main/java/de/imi/mopat/
   config/       Spring wiring (AppConfig, MVC initializer, security, JPA data sources)
   controller/   MVC controllers; per-page Thymeleaf views
+  controller/strategy/  Per-question-type answer strategies (create/update answer per type)
   service/      Transactional services (SurveyService — the only class in this package)
   helper/controller/  Domain services, DTO mappers, utilities
-  dao/          JPA DAO interfaces + impl/; dao/user/ for auth-related DAOs
-  model/        JPA entities, dto/, dto/export/, enumeration/, score/, conditions/
+  helper/model/   DTO mappers (*DTOMapper), QuestionnaireFactory, JSON/UUID helpers
+  dao/          JPA DAO interfaces + impl/; dao/user/ + dao/user/impl/ for auth-related DAOs
+  model/        JPA entities, dto/, dto/export/, enumeration/, score/, conditions/, user/
+  model/user/   Auth/ACL entities: User, AclEntry, AclClass, Invitation, PinAuthorization
   io/           Export engine: EncounterExporter, template importers, io/impl/ per format
+  io/serializer/  JPA/JSON serializers (SliderIconSerializer)
   validator/    Bean-Validation validators for DTOs and entities
   auth/         Spring Security: LDAP/AD, PIN, peppered bcrypt
   cron/         @Scheduled jobs (statistics, cleanup, session invalidation)
