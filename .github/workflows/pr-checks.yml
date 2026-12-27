@@ -113,7 +113,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
-          python-version: '3.13' # Specify the version of Python you are using
+          python-version: '3.15' # Specify the version of Python you are using
 
       - name: Install dependencies
         run: pip install -r selenium/requirements.txt  # Ensure your Selenium and other dependencies are listed here
